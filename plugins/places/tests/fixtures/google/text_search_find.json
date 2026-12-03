@@ -1,0 +1,15 @@
+{
+  "places": [
+    {
+      "displayName": {"text": "Corner Pharmacy", "languageCode": "en"},
+      "formattedAddress": "100 Example Ave, Springfield, ST 00000, USA",
+      "location": {"latitude": 40.0100, "longitude": -100.0000},
+      "primaryTypeDisplayName": {"text": "Pharmacy", "languageCode": "en"}
+    },
+    {
+      "displayName": {"text": "Far Drugs", "languageCode": "en"},
+      "formattedAddress": "900 Sample Rd, Springfield, ST 00000, USA",
+      "location": {"latitude": 40.0400, "longitude": -100.0000}
+    }
+  ]
+}

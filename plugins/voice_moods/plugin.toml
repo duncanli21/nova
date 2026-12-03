@@ -1,0 +1,24 @@
+name = "voice_moods"
+description = "Lets the assistant start a reply with a mood tag such as [excited] or [whisper], which is never spoken or shown and makes that reply's speech sound that way (Breeze voices only)."
+version = "0.1.0"
+contacts = []
+hosted_model = false
+secrets = []
+python_requires = []
+
+[config]
+# Whether moods are on until the user switches them in the drawer (`voice_moods`).
+on = true
+# Guidance strength for a reply with a mood. Held to 1.0-2.0: 1.0 turns guidance off, so the
+# instruction changes nothing, and Breeze gets harsh above about 2.
+cfg_scale = 1.8
+# What each mood tells the voice. Blank leaves a mood out.
+mood_warm = "Speak warmly and kindly, with a gentle smile in the voice."
+mood_excited = "Speak with energy and excitement, upbeat and lively."
+mood_dry = "Speak in a dry, deadpan tone with understated sarcasm."
+mood_calm = "Speak slowly and calmly, soothing and relaxed."
+mood_whisper = "Whisper softly, close and quiet."
+mood_serious = "Speak in a serious, measured and grave tone."
+# Voices that get moods: empty allows every voice; a voice in the deny list never does.
+voices_allow = []
+voices_deny = []

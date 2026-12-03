@@ -1,0 +1,31 @@
+# Breeze TTS 2 on Breeze-TTS-2.cpp (github.com/HoppouAI/Breeze-TTS-2.cpp, ggml Vulkan), q8_0, saved voice "nova".
+# Weights: BreezeBlue research / non-commercial license. ~3.7 GiB VRAM; 94 ms first audio, 2.8x realtime beside the E4B stack.
+contract = 1
+role = "tts"
+name = "breeze-cpp"
+description = "Breeze TTS 2 (q8_0) on Breeze-TTS-2.cpp, Vulkan (non-commercial weights)"
+capabilities = ["stream", "cancel", "clone"]
+platforms = ["linux"]
+url = "http://127.0.0.1:${port_main}/v1/audio/speech"
+startup_timeout_s = 180
+gpu_only = true          # Breeze-TTS-2.cpp is built for Vulkan only
+needs = ["${bin_dir}/breeze-server", "${gguf}", "${voices_dir}/nova.breeze"]
+
+[ports]
+main = 8137
+
+[params]
+bin_dir = "${home}/bin/breeze-cpp"
+gguf = "${models}/breeze-cpp/breeze-tts-2-q8_0.gguf"
+voices_dir = "${models}/breeze-cpp/voices"
+
+[harness]
+worker = "breeze"
+model = "breeze-tts-2"
+
+[[process]]
+name = "breeze"
+cmd = ["${bin_dir}/breeze-server", "${gguf}", "--port", "${port_main}", "--ws-port", "-1", "--parallel", "2", "--voices-dir", "${voices_dir}"]
+cwd = "${bin_dir}"
+env = { GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM = "1" }
+health = "http://127.0.0.1:${port_main}/health"

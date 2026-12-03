@@ -1,0 +1,31 @@
+name = "obsidian"
+description = "Reads and writes notes in an Obsidian vault, a folder of Markdown files on this computer: make a note, add to a note, read a note and search notes, only inside the folders you allow."
+ability = "keep notes in an Obsidian vault"
+version = "0.1.0"
+contacts = []
+hosted_model = false
+secrets = []
+python_requires = []
+
+[config]
+# The vault: the folder that holds your notes. Empty until you set it; the plugin then refuses to
+# load, so it never guesses a folder.
+vault = ""
+# The only folders of the vault the plugin touches, relative to it. The assistant does not know
+# who is speaking, so the default is one folder of its own; "." allows the whole vault.
+allowed = ["Assistant"]
+# Where new notes go: one of the allowed folders, or a folder inside one.
+inbox = "Assistant"
+# The two kinds of tool are switched separately; a switched-off kind is not declared at all.
+# Writing is off until you turn it on: the assistant does not know who is speaking.
+read_notes = true
+write_notes = false
+# The most characters of a note that read_note gives the model; a longer note is cut, so that a
+# long note is summarised and not read out whole.
+read_chars = 3000
+# The most characters one make_note or add_to_note saves.
+write_chars = 4000
+# The most notes search_notes gives back, best first.
+search_results = 5
+# The most characters of the matching line that search_notes shows for a note.
+snippet_chars = 160

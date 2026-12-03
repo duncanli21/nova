@@ -1,0 +1,76 @@
+{
+  "outs": [
+    {
+      "results": [
+        {
+          "title": "build result 0",
+          "snippet": "build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text"
+        },
+        {
+          "title": "build result 1",
+          "snippet": "build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text"
+        },
+        {
+          "title": "build result 2",
+          "snippet": "build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text"
+        }
+      ],
+      "excerpts": [
+        {
+          "site": "ign.com",
+          "text": "The best Naoe build for Assassin's Creed Shadows pairs the kusarigama with light armour, so the strategy is to scout, mark guards and strike from cover before the alarm."
+        }
+      ],
+      "dig_deeper": {
+        "task_id": "c1",
+        "instruction": "Say one short holding line (like 'give me a sec, digging deeper') and give what you already have in a sentence if it helps; the fuller answer arrives later as the task result."
+      }
+    },
+    {
+      "results": [
+        {
+          "title": "build result 0",
+          "snippet": "build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text"
+        },
+        {
+          "title": "build result 1",
+          "snippet": "build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text"
+        },
+        {
+          "title": "build result 2",
+          "snippet": "build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text"
+        }
+      ]
+    }
+  ],
+  "turn": {
+    "search_query": "Shadows release date",
+    "search_n": -1,
+    "search_results": [
+      {
+        "title": "build result 0",
+        "snippet": "build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text",
+        "url": "https://ign.com/build"
+      },
+      {
+        "title": "build result 1",
+        "snippet": "build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text",
+        "url": "https://gamesradar.com/build"
+      },
+      {
+        "title": "build result 2",
+        "snippet": "build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text build snippet text",
+        "url": "https://fandom.com/build"
+      }
+    ]
+  },
+  "started": [
+    "Research this on the web and answer it properly: Assassin's Creed Shadows best build strategy. Use the user's last words in the conversation for what they actually want. Give the specific, practical answer (names, numbers, steps), not a list of sources."
+  ],
+  "counters": {
+    "searches": 2,
+    "search_failed": 1,
+    "search_cached": 0,
+    "search_digs": 1
+  }
+}

@@ -1,0 +1,24 @@
+name = "home_assistant"
+description = "Controls and reads the house through Home Assistant: lights and devices, to-do and shopping lists, phone notifications, and spoken reminders."
+ability = "control lights and devices in the smart home (locks, alarms and the garage only if the owner allows them)"
+version = "0.1.0"
+contacts = ["your own Home Assistant server (the url setting), nothing else"]
+hosted_model = false
+secrets = ["HA_TOKEN"]
+python_requires = ["aiohttp"]
+
+[config]
+# Address of your Home Assistant server, for example http://homeassistant.local:8123.
+url = ""
+# Device types besides lights, fans, switches, scenes, the thermostat and media players that voice
+# may control; locks, alarm panels, covers (garage doors are covers), valves and scripts are
+# refused unless listed here, for example allow = ["script"].
+allow = []
+# Rooms whose floor Home Assistant does not know, as "Room=floor" (for example "Office=upper_floor").
+area_floors = []
+# The phone's notify service in Home Assistant, as domain.service (for example notify.mobile_app_phone).
+# Empty means no phone pushes.
+notify = ""
+# Speak and push a timed to-do when it is due. With false the to-do is still saved in Home
+# Assistant with its due time, and nothing is spoken or pushed by the assistant.
+reminders = true

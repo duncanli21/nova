@@ -1,0 +1,10 @@
+name = "timers"
+description = "Named countdown timers that ring and are said aloud when they end; one that ends with nobody listening goes to the phone through the notify slot."
+ability = "set named countdown timers"
+version = "0.1.0"
+contacts = []
+hosted_model = false
+secrets = []
+python_requires = []
+
+[config]

@@ -1,0 +1,14 @@
+name = "calendar"
+description = "Reads calendars from an iCloud account."
+ability = "read the household calendar (read-only)"
+version = "0.1.0"
+contacts = ["*.icloud.com"]
+hosted_model = false
+secrets = ["ICLOUD_APP_PASSWORD"]
+python_requires = ["aiohttp"]
+
+[config]
+# Apple ID the calendars belong to.
+user = ""
+# Calendar names the assistant may read. Sharing a calendar does not add it here.
+calendars = []

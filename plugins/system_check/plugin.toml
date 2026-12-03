@@ -1,0 +1,19 @@
+name = "system_check"
+description = "Quick read-only health checks of this Arch Linux machine: disk, memory, GPU, the assistant's own health, network and pending updates."
+ability = "check this machine's health"
+version = "0.1.0"
+# `plugin list` prints contacts: the network check pings the first, and the update check runs
+# `checkupdates`, which asks the mirrors.
+contacts = ["1.1.1.1", "your pacman mirrors (checkupdates)"]
+hosted_model = false
+secrets = []
+python_requires = []
+
+[config]
+# The folder the server saves sessions in (core's SESSIONS_DIR), for the `nova` check's context
+# numbers. "" leaves them out and the check says so.
+sessions_dir = ""
+# A command, as a list of words, that prints the speech engines' status, e.g.
+# ["/path/to/nova/scripts/amd/novactl.sh", "status"]; a line starting with "running" means they are up. [] leaves the
+# engines part of the `nova` check out.
+status_command = []

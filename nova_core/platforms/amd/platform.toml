@@ -1,0 +1,4 @@
+name = "amd"
+memory_kind = "dedicated"
+reserve_gib = 1.5      # a desktop (compositor + browser) holds about 1.3 GB; Vulkan slows sharply near full VRAM
+idle_offload_min = 0   # a shared GPU, started and stopped by hand, so never unload on its own

@@ -1,0 +1,19 @@
+# Copying this folder? Change `name` below to match the new folder name: the loader refuses a
+# plugin whose name differs from its folder. Folders starting with "_" are never loaded, so
+# this template stays inert until you rename the copy.
+name = "_template"
+description = "Greets a person by name; a working example to copy."
+ability = "greet a person by name"
+version = "0.1.0"
+# Every outside host the plugin contacts; [] means it stays on this machine.
+contacts = []
+# true only if the plugin sends conversation text to a hosted model.
+hosted_model = false
+# The only secret names ctx.secret() will return; they are read from the environment or secrets.env.
+secrets = []
+# Import names checked when the plugin loads; they are never installed for you.
+python_requires = []
+
+[config]
+# What the tool opens with. A user changes it under [plugins.<name>] in nova.toml.
+greeting = "Hello"

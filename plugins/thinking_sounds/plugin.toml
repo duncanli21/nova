@@ -1,0 +1,15 @@
+name = "thinking_sounds"
+description = "Says one short filler such as \"Hmm.\" while a slow reply is starting, from the voice's phrase cache."
+version = "0.1.0"
+contacts = []
+hosted_model = false
+secrets = []
+python_requires = []
+
+[config]
+# Whether the fillers are on until the user switches them in the drawer's API (`thinking_sounds`).
+on = true
+# How long a reply may go without audio before one filler is said.
+delay_s = 1.2
+# What may be said; only the phrases already rendered for the current voice are used.
+fillers = ["Hmm.", "Hmm, let me think.", "Um,", "Let's see..."]

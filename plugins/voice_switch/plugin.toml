@@ -1,0 +1,10 @@
+name = "voice_switch"
+description = "Switches the assistant's speaking voice by voice: say switch to <voice> voice, or use <voice> voice, to pick any voice the speech server lists; switch back to normal voice returns to the voice the settings give."
+ability = "switch to another voice"
+version = "0.1.0"
+contacts = []
+hosted_model = false
+secrets = []
+python_requires = []
+
+[config]

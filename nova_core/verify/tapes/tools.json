@@ -1,0 +1,51 @@
+{
+ "tape": "tools",
+ "voice": "marius",
+ "seconds": 27.73,
+ "speech": [
+  [
+   1.5,
+   3.33,
+   "Please add milk and eggs to my shopping list."
+  ],
+  [
+   10.33,
+   12.46,
+   "Make a note that the team meeting moved to Friday."
+  ],
+  [
+   19.46,
+   20.73,
+   "Oh, and add bread too."
+  ]
+ ],
+ "labels": [
+  {
+   "kind": "reply",
+   "at": 3.33,
+   "text": "Please add milk and eggs to my shopping list.",
+   "within": 5.0,
+   "tools_any": [
+    "list_add"
+   ]
+  },
+  {
+   "kind": "reply",
+   "at": 12.46,
+   "text": "Make a note that the team meeting moved to Friday.",
+   "within": 5.0,
+   "tools_any": [
+    "record_note"
+   ]
+  },
+  {
+   "kind": "reply",
+   "at": 20.73,
+   "text": "Oh, and add bread too.",
+   "within": 5.0,
+   "tools_any": [
+    "list_add"
+   ]
+  }
+ ]
+}

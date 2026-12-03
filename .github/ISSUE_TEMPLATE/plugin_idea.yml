@@ -1,0 +1,78 @@
+name: Plugin idea
+description: Propose a plugin for a service or a device.
+title: "plugin: "
+labels: ["plugin"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A plugin is a folder with a `plugin.toml` and a `plugin.py` that imports only
+        `speakrail.plugin_api`. Read docs/plugins.md and plugins/_template/ first; it is fine to
+        open this issue before you write code.
+  - type: input
+    id: service
+    attributes:
+      label: The service or device
+      description: What it is, and a link to its API documentation if it has one.
+      placeholder: Example Home Server, https://example.com/api
+    validations:
+      required: true
+  - type: textarea
+    id: abilities
+    attributes:
+      label: What the plugin would let Nova do
+      description: The spoken asks it should handle, and whether it only reads or also changes something.
+      placeholder: |
+        "What is on the example server?" -> reads the list
+        "Pause the example queue" -> changes it
+    validations:
+      required: true
+  - type: textarea
+    id: contacts
+    attributes:
+      label: What it contacts
+      description: Every host it talks to. Nova's README plugin table lists these, so be exact.
+      placeholder: api.example.com; the local server at the address in a setting
+    validations:
+      required: true
+  - type: textarea
+    id: secrets
+    attributes:
+      label: Secrets and accounts
+      description: Which keys, tokens or logins a user must supply, and whether a free account is enough. Do not paste a real secret.
+      placeholder: EXAMPLE_TOKEN (a personal API token)
+    validations:
+      required: true
+  - type: dropdown
+    id: hosted
+    attributes:
+      label: Does it need a hosted model?
+      options:
+        - "No: it only calls the service's own API"
+        - "Yes: it sends text to a hosted model"
+        - "Not sure"
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: What it can change
+      description: |
+        Say if it can lock, unlock, open, close, arm, disarm, delete or spend. Plugins that act on a
+        home should refuse the dangerous device types by default, as the Home Assistant plugin does.
+    validations:
+      required: false
+  - type: input
+    id: licence
+    attributes:
+      label: The service's terms
+      description: A link to its terms or licence, especially if they restrict commercial use.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues and the README's plugin table for this service.
+          required: true

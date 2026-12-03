@@ -1,0 +1,58 @@
+# Changelog
+
+All notable changes to Nova are recorded here. The format follows [Keep a
+Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [semantic
+versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-12-02
+
+The first release. Nova is a full-duplex voice assistant that runs on your own hardware, built on
+Speakrail and extended through plugins.
+
+### Added
+
+- **Conversation that behaves like a conversation.** Talk over Nova and it stops; say "mm-hmm" and
+  it keeps going; pause mid-sentence without being cut off. A small turn-taking head on the speech
+  recogniser decides every 80 ms whether you are speaking, finished or backchanneling, and the
+  language model makes one decision per event.
+- **Local models by default.** Voxtral Mini 4B Realtime for speech recognition, Gemma 4 (12B or
+  E4B) with the Speakrail LoRA for the language model, and Breeze TTS 2 or Pocket TTS for the
+  voice. A default install sends no conversation text to a hosted model.
+- **Nine hardware layouts** for NVIDIA, Apple Silicon and AMD (Vulkan), from a 12 GB E4B setup to
+  the 12B on 24 GB, including two-GPU splits. Auto mode picks only a layout marked tested.
+- **A web page** in six visual styles with a settings drawer, a voice picker, personas, a wake word
+  and a `/debug/` page.
+- **Built-in tools:** the time, notes, lists and to-dos, a counter, a stopwatch, unit
+  conversion, a calculator and dice.
+- **Nineteen plugins, all off until enabled:** Home Assistant, iCloud calendar, places and transit,
+  weather, web search, long-term memory, timers, thinking sounds, voice moods, persona and voice switching,
+  go-away sleep, Obsidian notes, a system check, Tailscale serving, Claude Code, Fireworks, Hermes
+  Agent and self-improvement. Each plugin's README lists what it contacts and which secrets it
+  needs.
+- **Your own app:** OpenAI's GPT-Live protocol on a WebSocket, with a complete one-file example
+  client.
+- **Live settings:** the drawer changes the voice, persona and audio levels without a restart, and
+  reports which plugin abilities are switched on to the model.
+
+### Security
+
+- The page and API bind `127.0.0.1` by default and require an access key of at least 24 characters.
+  The drawer and its actions are behind the key; an open mode is refused unless the server listens
+  on loopback only.
+- Plugins are disabled unless enabled. Home Assistant refuses locks, alarm panels, covers, valves
+  and scripts unless their device type is explicitly allowed (a switch wired to a garage opener is
+  not refused; see [SECURITY.md](SECURITY.md)); the Tailscale plugin never uses
+  Funnel. See [SECURITY.md](SECURITY.md).
+- The page, the voice sockets and the live API answer only to this server's own host names
+  (`localhost`, `127.0.0.1`, `[::1]`, `ui_host`, and `[access] allowed_hosts`), which stops a website
+  from using them through DNS rebinding.
+
+### Documentation
+
+- A plain-language configuration reference covering every option, with defaults, symptoms, trade-offs
+  and examples, an example `nova.toml` and `secrets.env`, a voice guide, installation notes for
+  NVIDIA, macOS and AMD, and a configuration-coverage test.
+- [Licences](README.md#licences) explains which parts are open and which are not: Nova's code is
+  Apache 2.0; Breeze TTS 2's weights and the audio they generate are research and non-commercial
+  only; Pocket TTS is CC-BY-4.0 with use restrictions; the shipped voices are Kokoro-82M-derived
+  and Apache 2.0.

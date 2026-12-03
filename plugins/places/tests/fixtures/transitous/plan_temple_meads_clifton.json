@@ -1,0 +1,413 @@
+{
+ "from": {
+  "name": "START",
+  "lat": 51.449,
+  "lon": -2.5813
+ },
+ "to": {
+  "name": "END",
+  "lat": 51.4549,
+  "lon": -2.6279
+ },
+ "itineraries": [
+  {
+   "duration": 2280,
+   "startTime": "2026-11-22T17:51:00Z",
+   "endTime": "2026-11-22T18:29:00Z",
+   "transfers": 2,
+   "legs": [
+    {
+     "mode": "WALK",
+     "duration": 480,
+     "startTime": "2026-11-22T17:51:00Z",
+     "endTime": "2026-11-22T17:59:00Z",
+     "from": {
+      "name": "START",
+      "lat": 51.449,
+      "lon": -2.5813,
+      "departure": "2026-11-22T17:51:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "Park Row & College Green",
+      "lat": 51.4523,
+      "lon": -2.6006,
+      "arrival": "2026-11-22T17:59:00Z",
+      "tz": "Europe/London"
+     }
+    },
+    {
+     "mode": "BUS",
+     "duration": 300,
+     "startTime": "2026-11-22T17:59:00Z",
+     "endTime": "2026-11-22T18:04:00Z",
+     "routeShortName": "21",
+     "headsign": "Bristol City Centre via Bedminster",
+     "displayName": "21",
+     "agencyName": "First West of England",
+     "from": {
+      "name": "Park Row & College Green",
+      "lat": 51.4523,
+      "lon": -2.6006,
+      "departure": "2026-11-22T17:59:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "The Horsefair",
+      "lat": 51.4598,
+      "lon": -2.5879,
+      "arrival": "2026-11-22T18:04:00Z",
+      "tz": "Europe/London"
+     }
+    },
+    {
+     "mode": "WALK",
+     "duration": 180,
+     "startTime": "2026-11-22T18:04:00Z",
+     "endTime": "2026-11-22T18:07:00Z",
+     "from": {
+      "name": "The Horsefair",
+      "lat": 51.4598,
+      "lon": -2.5879,
+      "departure": "2026-11-22T18:04:00Z",
+      "arrival": "2026-11-22T18:04:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "Cabot Circus",
+      "lat": 51.459,
+      "lon": -2.5853,
+      "arrival": "2026-11-22T18:07:00Z",
+      "tz": "Europe/London"
+     }
+    },
+    {
+     "mode": "TRAM",
+     "duration": 660,
+     "startTime": "2026-11-22T18:07:00Z",
+     "endTime": "2026-11-22T18:18:00Z",
+     "routeShortName": "1 Line",
+     "headsign": "Cribbs Causeway",
+     "displayName": "1 Line",
+     "agencyName": "Great Western Railway",
+     "from": {
+      "name": "Cabot Circus",
+      "lat": 51.459,
+      "lon": -2.5853,
+      "departure": "2026-11-22T18:07:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "Redland Green",
+      "lat": 51.4706,
+      "lon": -2.606,
+      "arrival": "2026-11-22T18:18:00Z",
+      "tz": "Europe/London"
+     }
+    },
+    {
+     "mode": "WALK",
+     "duration": 120,
+     "startTime": "2026-11-22T18:18:00Z",
+     "endTime": "2026-11-22T18:20:00Z",
+     "from": {
+      "name": "Redland Green",
+      "lat": 51.4706,
+      "lon": -2.606,
+      "departure": "2026-11-22T18:18:00Z",
+      "arrival": "2026-11-22T18:18:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "Redland Station - Bay 2",
+      "lat": 51.47,
+      "lon": -2.6052,
+      "arrival": "2026-11-22T18:20:00Z",
+      "tz": "Europe/London"
+     }
+    },
+    {
+     "mode": "BUS",
+     "duration": 180,
+     "startTime": "2026-11-22T18:20:00Z",
+     "endTime": "2026-11-22T18:23:00Z",
+     "routeShortName": "62",
+     "headsign": "City Centre via Gloucester Road",
+     "displayName": "62",
+     "agencyName": "First West of England",
+     "from": {
+      "name": "Redland Station - Bay 2",
+      "lat": 51.47,
+      "lon": -2.6052,
+      "departure": "2026-11-22T18:20:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "Example Road & Sample Street",
+      "lat": 51.4757,
+      "lon": -2.5929,
+      "arrival": "2026-11-22T18:23:00Z",
+      "tz": "Europe/London"
+     }
+    },
+    {
+     "mode": "WALK",
+     "duration": 360,
+     "startTime": "2026-11-22T18:23:00Z",
+     "endTime": "2026-11-22T18:29:00Z",
+     "from": {
+      "name": "Example Road & Sample Street",
+      "lat": 51.4757,
+      "lon": -2.5929,
+      "departure": "2026-11-22T18:23:00Z",
+      "arrival": "2026-11-22T18:23:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "END",
+      "lat": 51.4549,
+      "lon": -2.6279,
+      "arrival": "2026-11-22T18:29:00Z",
+      "tz": "Europe/London"
+     }
+    }
+   ]
+  },
+  {
+   "duration": 2580,
+   "startTime": "2026-11-22T18:03:00Z",
+   "endTime": "2026-11-22T18:46:00Z",
+   "transfers": 0,
+   "legs": [
+    {
+     "mode": "WALK",
+     "duration": 660,
+     "startTime": "2026-11-22T18:03:00Z",
+     "endTime": "2026-11-22T18:14:00Z",
+     "from": {
+      "name": "START",
+      "lat": 51.449,
+      "lon": -2.5813,
+      "departure": "2026-11-22T18:03:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "Whiteladies Road & Clifton Down",
+      "lat": 51.464,
+      "lon": -2.618,
+      "arrival": "2026-11-22T18:14:00Z",
+      "tz": "Europe/London"
+     }
+    },
+    {
+     "mode": "BUS",
+     "duration": 1560,
+     "startTime": "2026-11-22T18:14:00Z",
+     "endTime": "2026-11-22T18:40:00Z",
+     "routeShortName": "62",
+     "headsign": "City Centre via Ashley Down",
+     "displayName": "62",
+     "agencyName": "First West of England",
+     "from": {
+      "name": "Whiteladies Road & Clifton Down",
+      "lat": 51.464,
+      "lon": -2.618,
+      "departure": "2026-11-22T18:14:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "Gloucester Road & Muller Road",
+      "lat": 51.4757,
+      "lon": -2.5929,
+      "arrival": "2026-11-22T18:40:00Z",
+      "tz": "Europe/London"
+     }
+    },
+    {
+     "mode": "WALK",
+     "duration": 360,
+     "startTime": "2026-11-22T18:40:00Z",
+     "endTime": "2026-11-22T18:46:00Z",
+     "from": {
+      "name": "Gloucester Road & Muller Road",
+      "lat": 51.4757,
+      "lon": -2.5929,
+      "departure": "2026-11-22T18:40:00Z",
+      "arrival": "2026-11-22T18:40:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "END",
+      "lat": 51.4549,
+      "lon": -2.6279,
+      "arrival": "2026-11-22T18:46:00Z",
+      "tz": "Europe/London"
+     }
+    }
+   ]
+  },
+  {
+   "duration": 2280,
+   "startTime": "2026-11-22T18:03:00Z",
+   "endTime": "2026-11-22T18:41:00Z",
+   "transfers": 2,
+   "legs": [
+    {
+     "mode": "WALK",
+     "duration": 480,
+     "startTime": "2026-11-22T18:03:00Z",
+     "endTime": "2026-11-22T18:11:00Z",
+     "from": {
+      "name": "START",
+      "lat": 51.449,
+      "lon": -2.5813,
+      "departure": "2026-11-22T18:03:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "Park Row & College Green",
+      "lat": 51.4523,
+      "lon": -2.6006,
+      "arrival": "2026-11-22T18:11:00Z",
+      "tz": "Europe/London"
+     }
+    },
+    {
+     "mode": "BUS",
+     "duration": 180,
+     "startTime": "2026-11-22T18:11:00Z",
+     "endTime": "2026-11-22T18:14:00Z",
+     "routeShortName": "E Line",
+     "headsign": "City Centre",
+     "displayName": "E Line",
+     "agencyName": "First West of England",
+     "from": {
+      "name": "Park Row & College Green",
+      "lat": 51.4523,
+      "lon": -2.6006,
+      "departure": "2026-11-22T18:11:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "The Horsefair",
+      "lat": 51.4598,
+      "lon": -2.5879,
+      "arrival": "2026-11-22T18:14:00Z",
+      "tz": "Europe/London"
+     }
+    },
+    {
+     "mode": "WALK",
+     "duration": 180,
+     "startTime": "2026-11-22T18:14:00Z",
+     "endTime": "2026-11-22T18:17:00Z",
+     "from": {
+      "name": "The Horsefair",
+      "lat": 51.4598,
+      "lon": -2.5879,
+      "departure": "2026-11-22T18:14:00Z",
+      "arrival": "2026-11-22T18:14:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "Cabot Circus",
+      "lat": 51.459,
+      "lon": -2.5853,
+      "arrival": "2026-11-22T18:17:00Z",
+      "tz": "Europe/London"
+     }
+    },
+    {
+     "mode": "TRAM",
+     "duration": 660,
+     "startTime": "2026-11-22T18:17:00Z",
+     "endTime": "2026-11-22T18:28:00Z",
+     "routeShortName": "1 Line",
+     "headsign": "Cribbs Causeway",
+     "displayName": "1 Line",
+     "agencyName": "Great Western Railway",
+     "from": {
+      "name": "Cabot Circus",
+      "lat": 51.459,
+      "lon": -2.5853,
+      "departure": "2026-11-22T18:17:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "Redland Green",
+      "lat": 51.4706,
+      "lon": -2.606,
+      "arrival": "2026-11-22T18:28:00Z",
+      "tz": "Europe/London"
+     }
+    },
+    {
+     "mode": "WALK",
+     "duration": 120,
+     "startTime": "2026-11-22T18:28:00Z",
+     "endTime": "2026-11-22T18:30:00Z",
+     "from": {
+      "name": "Redland Green",
+      "lat": 51.4706,
+      "lon": -2.606,
+      "departure": "2026-11-22T18:28:00Z",
+      "arrival": "2026-11-22T18:28:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "Redland Station - Bay 2",
+      "lat": 51.47,
+      "lon": -2.6052,
+      "arrival": "2026-11-22T18:30:00Z",
+      "tz": "Europe/London"
+     }
+    },
+    {
+     "mode": "BUS",
+     "duration": 300,
+     "startTime": "2026-11-22T18:31:00Z",
+     "endTime": "2026-11-22T18:36:00Z",
+     "routeShortName": "45",
+     "headsign": "Henbury",
+     "displayName": "45",
+     "agencyName": "First West of England",
+     "from": {
+      "name": "Redland Station - Bay 2",
+      "lat": 51.47,
+      "lon": -2.6052,
+      "departure": "2026-11-22T18:31:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "Ashley Down Road & Muller Road",
+      "lat": 51.4774,
+      "lon": -2.5917,
+      "arrival": "2026-11-22T18:36:00Z",
+      "tz": "Europe/London"
+     }
+    },
+    {
+     "mode": "WALK",
+     "duration": 300,
+     "startTime": "2026-11-22T18:36:00Z",
+     "endTime": "2026-11-22T18:41:00Z",
+     "from": {
+      "name": "Ashley Down Road & Muller Road",
+      "lat": 51.4774,
+      "lon": -2.5917,
+      "departure": "2026-11-22T18:36:00Z",
+      "arrival": "2026-11-22T18:36:00Z",
+      "tz": "Europe/London"
+     },
+     "to": {
+      "name": "END",
+      "lat": 51.4549,
+      "lon": -2.6279,
+      "arrival": "2026-11-22T18:41:00Z",
+      "tz": "Europe/London"
+     }
+    }
+   ]
+  }
+ ]
+}

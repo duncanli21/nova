@@ -1,0 +1,21 @@
+name = "claude_code"
+description = "Hands spoken tasks and questions to Claude Code, an AI agent that reads files and runs commands on this computer, with your logged-in Claude subscription."
+ability = "hand coding tasks to Claude Code"
+version = "0.1.0"
+contacts = ["Anthropic, through your logged-in Claude Code subscription"]
+hosted_model = true
+secrets = []
+python_requires = []
+
+[config]
+# The Claude Code executable: a name on the service's PATH, or an absolute path (no ~).
+command = "claude"
+# The model Claude Code uses (claude -p --model). Empty means the CLI's own default.
+model = ""
+# Claude Code's permission mode (claude -p --permission-mode).
+permission_mode = "auto"
+# The folder Claude Code works in. Empty means a folder of its own, plugin_data/claude_code/work
+# in Nova's home (made when first needed), not your home folder.
+cwd = ""
+# The longest one hand-off may run, in seconds (1 to 3600); it is stopped 30 s after this.
+limit_s = 900.0

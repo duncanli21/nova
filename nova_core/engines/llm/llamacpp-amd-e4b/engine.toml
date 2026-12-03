@@ -1,0 +1,50 @@
+# E4B variant (notes on: 3 LoRA slots + 1 base slot). Same proxy/launcher (symlinks). Speakrail's LLM engine for AMD on Linux: llama-server (Vulkan or CPU build) + a vLLM-dialect proxy.
+# The GGUF is Google's QAT Q4_0 with Speakrail's trained token rows written in (scripts/amd/patch_gguf_rows.py at the repository root); the LoRA stays a runtime adapter.
+contract = 1
+role = "llm"
+name = "llamacpp-amd-e4b"
+description = "Gemma 4 E4B (QAT Q4_0 GGUF + trained rows) and the Speakrail LoRA on llama.cpp, behind a vLLM-compatible proxy"
+capabilities = ["chat", "per_request_adapter", "parallel", "cancel", "prefix_cache", "sampling"]
+platforms = ["linux"]
+url = "http://127.0.0.1:${port_main}/v1/completions"
+startup_timeout_s = 300
+needs = ["${bin_dir}/llama-server", "${gguf}", "${lora}", "${tokenizer}/tokenizer.json"]
+
+[ports]
+main = 8000
+backend = 8002
+
+[python]
+version = "3.12"
+requirements = "requirements.txt"
+
+[params]
+bin_dir = "${home}/bin/llamacpp-vulkan"
+gguf = "${models}/patched/gemma-4-e4b-it-qat-q4_0/gemma-4-E4B_q4_0-it.gguf"
+lora = "${models}/lora-gguf/speakrail-e4b/speakrail-e4b-lora-f16.gguf"
+tokenizer = "${models}/speakrail-e4b/tokenizer"
+lora_slots = "3"
+base_slots = "1"
+ctx_per_slot = "49152"
+kv_type = "q8_0"
+flash_attn = "on"
+ngl = "99"
+ubatch = "256"
+ctx_checkpoints = "64"
+swa_full = "0"
+threads = ""
+extra = ""
+self_test = "1"
+request_log = "${home}/logs/llm-llamacpp-amd-e4b/requests.jsonl"
+
+[[process]]
+name = "llama-server"
+cmd = ["bash", "${engine_dir}/launch.sh"]
+env = { GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM = "1", BIN_DIR = "${bin_dir}", GGUF = "${gguf}", LORA = "${lora}", PORT = "${port_backend}", LORA_SLOTS = "${lora_slots}", BASE_SLOTS = "${base_slots}", CTX_PER_SLOT = "${ctx_per_slot}", KV_TYPE = "${kv_type}", FLASH_ATTN = "${flash_attn}", NGL = "${ngl}", UBATCH = "${ubatch}", CTX_CHECKPOINTS = "${ctx_checkpoints}", SWA_FULL = "${swa_full}", THREADS = "${threads}", EXTRA = "${extra}" }
+health = "http://127.0.0.1:${port_backend}/health"
+
+[[process]]
+name = "proxy"
+cmd = ["${python}", "-u", "${engine_dir}/proxy.py", "--upstream", "http://127.0.0.1:${port_backend}", "--port", "${port_main}", "--tokenizer", "${tokenizer}", "--lora-slots", "${lora_slots}", "--base-slots", "${base_slots}", "--ctx-per-slot", "${ctx_per_slot}", "--self-test", "${self_test}", "--request-log", "${request_log}"]
+env = { HF_HUB_OFFLINE = "1", TRANSFORMERS_VERBOSITY = "error", TOKENIZERS_PARALLELISM = "false" }
+health = "http://127.0.0.1:${port_main}/health"

@@ -1,0 +1,10 @@
+name = "persona_switch"
+description = "Switches the assistant's persona by voice for the session: say switch to <persona> mode, or <persona> mode on, to pick any listed persona; switch back to normal mode brings your own persona back."
+ability = "switch persona"
+version = "0.1.0"
+contacts = []
+hosted_model = false
+secrets = []
+python_requires = []
+
+[config]

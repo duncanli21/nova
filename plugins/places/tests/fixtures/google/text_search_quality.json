@@ -1,0 +1,56 @@
+{
+  "places": [
+    {
+      "displayName": {
+        "text": "Noodle House",
+        "languageCode": "en"
+      },
+      "formattedAddress": "12 Sample St, Springfield, ST 00000, USA",
+      "location": {
+        "latitude": 40.01,
+        "longitude": -100.0
+      },
+      "rating": 4.6,
+      "userRatingCount": 812,
+      "currentOpeningHours": {
+        "openNow": true
+      },
+      "reviews": [
+        {
+          "name": "places/PLACE_ID/reviews/REVIEW_ID",
+          "relativePublishTimeDescription": "a month ago",
+          "rating": 5,
+          "text": {
+            "text": "Rich broth, springy noodles and the friendliest staff. We go back every week and it has never once disappointed us, honestly the best bowl in town.",
+            "languageCode": "en"
+          },
+          "originalText": {
+            "text": "Rich broth",
+            "languageCode": "en"
+          },
+          "authorAttribution": {
+            "displayName": "Sam R.",
+            "uri": "https://www.google.com/maps/contrib/0",
+            "photoUri": "https://lh3.googleusercontent.com/a/x"
+          }
+        }
+      ]
+    },
+    {
+      "displayName": {
+        "text": "Bowl Bar",
+        "languageCode": "en"
+      },
+      "formattedAddress": "50 Sample St, Springfield, ST 00000, USA",
+      "location": {
+        "latitude": 40.02,
+        "longitude": -100.0
+      },
+      "rating": 4.1,
+      "userRatingCount": 95,
+      "currentOpeningHours": {
+        "openNow": false
+      }
+    }
+  ]
+}

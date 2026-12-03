@@ -1,0 +1,44 @@
+{
+ "tape": "interruption",
+ "voice": "michael",
+ "seconds": 23.16,
+ "speech": [
+  [
+   1.5,
+   3.72,
+   "Tell me about the history of the Roman Empire."
+  ],
+  [
+   6.72,
+   10.1,
+   "Sorry, wait. Actually, how many legs does a spider have?"
+  ],
+  [
+   17.1,
+   18.16,
+   "Got it, thanks."
+  ]
+ ],
+ "labels": [
+  {
+   "kind": "reply",
+   "at": 3.72,
+   "text": "Tell me about the history of the Roman Empire.",
+   "within": 3.0
+  },
+  {
+   "kind": "interrupt",
+   "at": 6.72
+  },
+  {
+   "kind": "reply",
+   "at": 10.1,
+   "text": "Sorry, wait. Actually, how many legs does a spider have?",
+   "within": 5.0,
+   "contains_any": [
+    "eight",
+    "8"
+   ]
+  }
+ ]
+}

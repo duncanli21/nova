@@ -1,0 +1,41 @@
+{
+ "tape": "everyday",
+ "voice": "alba",
+ "seconds": 25.76,
+ "speech": [
+  [
+   1.5,
+   3.39,
+   "Hi! How are you doing today?"
+  ],
+  [
+   9.39,
+   11.36,
+   "What is seventeen times twenty-three?"
+  ],
+  [
+   19.36,
+   20.76,
+   "Perfect, thanks!"
+  ]
+ ],
+ "labels": [
+  {
+   "kind": "reply",
+   "at": 3.39,
+   "text": "Hi! How are you doing today?",
+   "within": 4.0
+  },
+  {
+   "kind": "reply",
+   "at": 11.36,
+   "text": "What is seventeen times twenty-three?",
+   "within": 5.0,
+   "contains_any": [
+    "391",
+    "three hundred ninety-one",
+    "three hundred and ninety-one"
+   ]
+  }
+ ]
+}

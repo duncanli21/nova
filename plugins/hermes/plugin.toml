@@ -1,0 +1,92 @@
+name = "hermes"
+description = "Runs small background text jobs, such as summarising a long conversation, and, when enabled, spoken tasks for an agent on this computer and hard questions for a bigger model, through your own Hermes Agent; keeps hand-offs as Hermes sessions."
+ability = "hand tasks to Hermes Agent"
+version = "0.1.0"
+contacts = ["your Hermes Agent's model provider"]
+hosted_model = true
+secrets = []
+python_requires = []
+
+# Every setting at its default; set them in the [plugins.hermes] table of <home>/nova.toml.
+[config]
+# Answer the background text jobs. With false the plugin stays on and leaves the job to another
+# plugin, or to none.
+helper = true
+# The model that answers them.
+helper_model = "claude-haiku-5-5"
+# Answer the claude_code hand-off (spoken tasks for an agent on this computer, for a session with
+# the access key). Off unless set. When claude_code is enabled too, the table that comes first in
+# nova.toml answers it.
+agent = false
+# The hand-off's model. Empty means Haiku first, then Sonnet when Haiku escalates or fails; a model
+# named in the task is used as said. ask_frontier has its own, frontier_model.
+agent_model = ""
+# The Hermes toolsets a hand-off may use.
+agent_toolsets = "web,file,session_search,memory,skills,todo"
+# The longest one hand-off run may take, in seconds (0.5 to 1800); with one escalation a hand-off
+# may take twice this, and it is stopped 30 s after that. Outside that range the hand-off stays
+# off, the helper stays on, and the log names the setting and its range.
+agent_budget_s = 300.0
+# The folder a hand-off works in. Empty means the home folder.
+agent_cwd = ""
+# With agent = true, the plugin also runs code jobs that another plugin starts (self-improvement):
+# a Hermes session of kind improve in the job's folder, with the job's prompt only, no escalation
+# and no resume, for at most the job's limit (else twice agent_budget_s, at most an hour).
+# The Hermes toolsets a code job may use.
+improve_toolsets = "terminal,file,web"
+# The turns a code job may take (1 to 200). Outside that range the plugin does not load, and the
+# reason names the setting.
+improve_max_turns = 60
+# A code job's default-tier model. Empty means Hermes' own default.
+improve_model = ""
+# A code job's strong-tier model. Empty means Hermes' own default.
+improve_model_strong = ""
+# When a tracked hand-off is cancelled, the server stops, or the run is killed at agent_budget_s
+# or for its output's size, also ask Hermes' gateway to stop the turn it runs, best effort, through
+# Hermes' own internals (stop_helper.py; see DETAILS.md). false never asks and leaves that turn
+# running. A code job's turn, hidden or tracked, is asked to stop either way: it would go on
+# editing files; when no Python or install folder is found, code jobs are not served at all.
+stop_on_cancel = true
+# The Python that sends that request: Hermes' own, since the helper uses Hermes' modules, as an
+# absolute path (`~` allowed; anything else turns the stop off, with a line at start). Empty means
+# the one the `command` file names: its first line's, or for a #!/bin/sh wrapper its exec line's;
+# when it names none the stop is off and a line at start says so.
+helper_python = ""
+# The folder Hermes is installed in, which the helper puts first on that Python's path, as an
+# absolute path (as for helper_python). Empty means the folder the `command` file's first
+# sys.path.insert(0, '...') names; when it names none the stop is off and a line at start says so.
+hermes_root = ""
+# Answer ask_frontier (hard questions the assistant puts to a bigger model, one fresh Hermes run
+# each). Off unless set. When fireworks is enabled too, the table that comes first in nova.toml
+# answers it.
+frontier = false
+# The Hermes toolsets an ask_frontier run may use.
+frontier_toolsets = "web"
+# The model an ask_frontier run uses; separate from agent_model, which it never reads. Empty means
+# Haiku.
+frontier_model = ""
+# Hermes' provider for the helper's, the hand-off's and ask_frontier's models. Empty means Hermes'
+# own default.
+provider = "anthropic"
+# The Hermes executable: a name found on the PATH of the process that runs Nova, or a full path.
+# It is found once, when the plugin loads, for the helper, the hand-off and ask_frontier alike.
+command = "hermes"
+# Each kind of job's Hermes session: "tracked" keeps it as a normal Hermes session, listed with
+# your own, searchable by your later Hermes agents and kept until you delete it; "hidden" keeps it
+# out of your lists. Any other value keeps the plugin from loading; the reason names the setting.
+# session_handoff is the hand-off's: one from a session that takes over no tasks (core marks its
+# job asker_private) is always hidden. session_frontier is an ask_frontier question's, asked from
+# a page with the access key; any other asker's (a page without the key, an API client) is always
+# hidden. session_improve is a code job's (self-improvement); a private asker's is always hidden,
+# and hidden or tracked, its turn is stopped on a cancel or a kill. session_helper is a
+# background text job's; hidden starts Hermes exactly as before.
+session_handoff = "tracked"
+session_frontier = "tracked"
+session_improve = "tracked"
+session_helper = "hidden"
+# The start of a tracked session's title; {name} is the assistant's name. The title goes on with
+# the start of the task, then its id and the minute it started, as in
+# `<name>: check the backup disk (c3, 2026-11-25 14:05)`, at most 100 characters. Should Hermes
+# still find the title taken, the job runs once more as a hidden session, and the log says so
+# without the title.
+session_title_prefix = "{name}: "

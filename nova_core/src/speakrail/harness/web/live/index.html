@@ -1,0 +1,159 @@
+<!doctype html>
+<!-- Modified by the Nova project; see nova_core/CHANGES.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{assistant_name}}</title>
+<link rel="stylesheet" href="static/live.css">
+<style>html,body{overflow-x:clip}:focus-visible{outline:2px solid var(--color-fg,currentColor);outline-offset:2px}</style>
+<!-- in the head so the colours are set before first paint -->
+<script src="static/styles.js"></script>
+<script src="static/name.js"></script>
+</head>
+<body>
+<div class="top-bar"></div>
+
+<header class="top">
+  <div class="menus">
+  <!-- amd-port: settings drawer: the gear opens the side drawer (static/drawer.js) -->
+  <button id="drawerBtn" class="chip icon" aria-label="Settings and insight" data-name-aria="{name} settings and insight" aria-controls="drawer" aria-expanded="false" title="Settings &amp; insight" data-name-title="{name}: settings &amp; insight">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+  <div class="menu">
+    <button id="engines" class="chip" aria-haspopup="true" aria-expanded="false" hidden><span id="engLed" class="led"></span>Engines</button>
+    <div id="engPanel" class="panel" hidden>
+      <div class="summary"><span>Engines</span><b id="engState"></b></div>
+      <div id="engWhy" class="why" hidden></div>
+      <div id="engRows"></div>
+      <div id="engNote" class="note"></div>
+      <div id="engWarn" class="note warn" hidden></div>
+      <div id="engErr" class="note err" hidden></div>
+      <div class="actions">
+        <button id="engLoad" class="chip primary">Load</button>
+        <button id="engOffload" class="chip">Offload</button>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div class="brand" id="brand"></div>
+  <div class="status">
+    <div id="controls" class="controls" hidden>
+      <button id="stop" class="chip">Stop</button>
+    </div>
+    <span id="micmute" class="pill speaking" hidden title="your microphone is muted (Settings)">mic muted</span>
+    <span id="state" class="pill idle">idle</span>
+    <span id="wake" class="pill idle" hidden title="wake word: say the wake word to wake, 'bye' + the wake word to sleep">…</span>
+  </div>
+</header>
+
+<main>
+  <canvas id="blob" aria-hidden="true"></canvas>
+  <div id="cards" class="cards"></div>
+  <div class="center-ui">
+    <button id="go" class="start">Allow microphone &amp; start</button>
+  </div>
+  <div class="subs">
+    <div id="user" class="sub user"></div>
+    <div id="bot" class="sub bot"></div>
+  </div>
+  <div id="log" class="log" hidden></div>
+</main>
+
+
+<!-- amd-port: settings drawer -->
+<aside id="drawer" class="drawer" aria-label="Settings and insight" data-name-aria="{name} settings and insight" hidden>
+  <div class="d-head"><b id="dName" data-name-text="{name}"></b><span id="dState" class="pill idle">no session</span><button id="dClose" class="chip icon" aria-label="Close">&times;</button></div>
+  <div id="dNote" class="d-note" hidden></div>
+  <div class="d-body">
+  <details id="dSecStatus" open><summary>Status</summary>
+    <div class="d-kv"><span>Context</span><span class="d-vals"><span id="dCtxTok" class="d-dim"></span><b id="dCtx">–</b></span></div>
+    <div class="d-bar"><i id="dCtxBar"></i></div>
+    <div class="d-kv d-gap" title="from your last word to the first audio of the reply, last 10 turns"><span>Response time</span><b id="dLat">–</b></div>
+    <svg id="dChart" class="d-chart" viewBox="0 0 200 48" preserveAspectRatio="none" role="img" aria-label="latency of the last 10 turns"></svg>
+    <div class="d-sub">Graphics cards</div>
+    <div id="dGpus" class="d-gpus"></div>
+  </details>
+  <details id="dSecActivity" open><summary>Activity</summary>
+    <div class="d-sub">Claude hand-offs running</div>
+    <div id="dHandoffs" class="d-list"></div>
+    <div class="d-sub">Tool calls, newest first</div>
+    <div id="dTools" class="d-list"></div>
+  </details>
+  <details id="dSecAudio" open><summary>Audio</summary>
+    <label class="d-row"><span id="dVolLabel" data-name-text="{name} volume">Volume</span> <input id="sVolume" type="range" min="0" max="1" step="0.05"><output id="oVolume"></output></label>
+    <label class="d-row">Duck level <input id="sDuck" type="range" min="0" max="1" step="0.05"><output id="oDuck"></output></label>
+    <label class="d-row">Chime volume <input id="sChime" type="range" min="0" max="1" step="0.05"><output id="oChime"></output></label>
+    <label class="d-row">Echo filter <input id="sEcho" type="range" min="0" max="30" step="1"><output id="oEcho"></output></label>
+    <label id="dThinkRow" class="d-row check" hidden><input id="sThink" type="checkbox"> Thinking sounds</label>
+    <label id="dThinkDelayRow" class="d-row" hidden>Filler wait <input id="sThinkDelay" type="range" min="0.2" max="3" step="0.1"><output id="oThinkDelay"></output></label>
+    <label id="dMoodsRow" class="d-row check" hidden><input id="sMoods" type="checkbox"> Voice moods <span id="dMoodsNote" class="d-sub"></span></label>
+    <label class="d-row check"><input id="sMute" type="checkbox"> Mute my microphone</label>
+  </details>
+  <details id="dSecLook"><summary>Display</summary>
+    <label class="d-row">Style <select id="sStyle"></select></label>
+    <label class="d-row">Mode <select id="sMode"></select></label>
+    <label class="d-row check"><input type="checkbox" id="showlog"> Show turn timings</label>
+  </details>
+  <details id="dSecBehaviour"><summary>Conversation</summary>
+    <label class="d-row check"><input id="sWake" type="checkbox"> Wake word <span id="dWakeName" class="d-sub"></span></label>
+    <label class="d-row">Persona <select id="sPersona"></select></label>
+    <div id="dPersonaNow" class="d-sub"></div>
+    <button id="dEditPersona" class="chip">Edit personality text</button>
+    <div id="dEditor" hidden>
+      <textarea id="dText" rows="7" spellcheck="true" maxlength="4000"></textarea>
+      <div class="d-sub" id="dComments"></div>
+      <div class="d-actions"><button id="dSavePersona" class="chip primary">Save</button><button id="dCancelPersona" class="chip">Cancel</button></div>
+      <div class="d-sub">In this text, {name} is replaced by the assistant's name.</div>
+      <div class="d-sub">Applies from the next conversation.</div>
+    </div>
+    <div class="d-row"><span id="dVoiceLabel">Voice</span><button id="dVoiceBtn" class="chip d-pick" aria-haspopup="listbox" aria-expanded="false" aria-controls="dVoiceList" aria-labelledby="dVoiceLabel dVoiceBtn" disabled>–</button></div>
+    <div id="dVoiceList" class="d-voices" role="listbox" aria-label="Voices" hidden></div>
+    <div id="dVoiceNote" class="d-sub" role="status"></div>
+    <div id="dVoiceCache" class="d-sub"></div>
+    <button id="dDesignBtn" class="chip" aria-controls="dDesign" aria-expanded="false" hidden>Describe a voice…</button>
+    <div id="dDesign" hidden>
+      <label class="d-sub" for="dDesignText">Describe the voice you want</label>
+      <textarea id="dDesignText" rows="2" maxlength="600" placeholder="warm older man, slow, a slight rasp"></textarea>
+      <div class="d-actions"><button id="dDesignGo" class="chip primary">Design a sample</button></div>
+      <audio id="dDesignAudio" controls preload="none" hidden></audio>
+      <div id="dDesignNote" class="d-sub" role="status"></div>
+      <div id="dDesignSave" hidden>
+        <label class="d-row"><span>Name</span><input id="dDesignName" type="text" maxlength="64" placeholder="my-voice"></label>
+        <div class="d-actions"><button id="dDesignKeep" class="chip primary">Keep this voice</button></div>
+      </div>
+      <div class="d-sub">Designed voices are for personal, non-commercial use.</div>
+    </div>
+    <label class="d-row">Barge-in <select id="barge"><option value="off">off</option><option value="duck" selected>duck (model decides)</option><option value="word">on word</option><option value="head">on speaking class</option></select></label>
+    <label class="d-row">Web search <select id="search"><option value="on" selected>on</option><option value="off">off</option></select></label>
+    <div class="d-sub">Barge-in and web search apply when a conversation starts. Space interrupts a reply.</div>
+  </details>
+  <details id="dSecSession"><summary>Session</summary>
+    <div class="d-actions"><button id="dNew" class="chip">New conversation</button><button id="dRestart" class="chip danger" data-name-text="Restart {name}">Restart</button></div>
+    <div id="dRestartWhy" class="d-sub" hidden></div>
+    <div class="d-actions"><button id="dKey" class="chip" hidden></button></div>
+  </details>
+  <div id="dPanels"></div>
+  <p class="d-credit">Built on Speakrail</p>
+  </div>
+</aside>
+<div id="dBackdrop" class="d-backdrop" hidden></div>
+<div id="dRestarting" class="d-restarting" hidden><div><b id="dRestartTitle"></b><div id="dRestartText" class="d-sub">This takes about a minute. This page will reconnect by itself.</div></div></div>
+
+<dialog id="keyDialog" class="key-dialog" aria-labelledby="keyTitle">
+  <form id="keyForm" method="dialog" autocomplete="off">
+    <b id="keyTitle">Access key</b>
+    <div class="d-sub">Agent hand-offs, the settings drawer and restart need it. Without it, talking still works.</div>
+    <input id="keyInput" type="password" aria-label="Access key" autocomplete="off" spellcheck="false">
+    <label class="d-row check"><input id="keyRemember" type="checkbox" checked> Remember on this device</label>
+    <div id="keyError" class="d-note" role="alert"></div>
+    <div class="d-actions"><button class="chip primary" type="submit">Save</button><button id="keyCancel" class="chip" type="button">Not now</button></div>
+  </form>
+</dialog>
+
+<script src="static/access.js"></script>
+<script src="static/live.js"></script>
+<script src="static/drawer.js"></script>
+</body>
+</html>

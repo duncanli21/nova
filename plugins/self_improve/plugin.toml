@@ -1,0 +1,42 @@
+name = "self_improve"
+description = "Lets the assistant fix and change itself when you ask: a coding agent works on a git branch of this checkout in the background, an automatic gate checks the fix, and nothing is installed until you say yes."
+ability = "fix itself when asked"
+version = "0.1.0"
+contacts = []
+hosted_model = false
+secrets = []
+python_requires = []
+# The worker is a code job on the agent slot (the hermes plugin with agent = true).
+agent_purposes = ["code"]
+
+# Every setting at its default; set them in the [plugins.self_improve] table of <home>/nova.toml.
+[config]
+# The folder of the live checkout. Empty means <checkout>-live beside the checkout.
+live_dir = ""
+# The branch the live checkout follows.
+base_branch = "main"
+# The branch the live checkout is on; each fix is cut from it.
+live_branch = "live"
+# Where the jobs' worktrees go. Empty means <home>/plugin_data/self_improve/worktrees.
+worktrees_dir = ""
+# The command the gate runs in a fix's worktree, as an argv list (no shell).
+check_command = ["scripts/check.sh"]
+# The commands that restart the assistant and report its health, as argv lists (no shell).
+restart_command = []
+status_command = []
+# Run before an install's merge; a refusal holds the install. It must not refuse while the
+# assistant is running.
+preflight_command = []
+# How often, and for how long at most, a refused restart is tried again, in seconds.
+restart_retry_s = 60.0
+restart_retry_max_s = 1800.0
+# The most jobs that may wait or run at once.
+queue_max = 5
+# The longest one worker run may take, in seconds.
+worker_limit_s = 1500.0
+# The longest the gate's tests may take, in seconds.
+gate_limit_s = 900.0
+# How long an awake session must be quiet before an install may restart the assistant, in seconds.
+idle_quiet_s = 120.0
+# Ask the user to confirm how each fix is sorted before it is installed.
+confirm_sorting = false

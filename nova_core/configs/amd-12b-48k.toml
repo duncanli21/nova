@@ -1,0 +1,50 @@
+# Gemma 12B + the Speakrail LoRA on llama.cpp (Vulkan), Voxtral q4_k on audio.cpp (Vulkan), Pocket on the CPU, on one
+# RX 9070 XT (16 GB, shared with the desktop). Derived from nvidia-12b-24gb-highctx.
+# The LLM GGUF is Google's QAT Q4_0 with Speakrail's trained token rows written in (Q6_K) and the LoRA as a runtime adapter:
+# decision fidelity on the CPU build 109/109 vs nvidia-12b-24gb.
+# Notes are off: the harness only uses the base model for notes, and a base slot doesn't fit in 16 GB next to 2 x 48k.
+# Only by name: speakrail run --config amd-12b-48k
+name = "amd-12b-48k"
+status = "experimental"
+description = "Gemma 12B on llama.cpp (Vulkan), Voxtral q4_k on audio.cpp, Pocket on the CPU, on one 16 GB AMD GPU: 48k context, no notes"
+platform = "amd"
+priority = 12
+memory_peak_gib = 12.8    # measured (sysfs VRAM poll, 100 ms)
+disk_gib = 16.0
+
+[engines]
+asr = "asr/audiocpp-amd"
+tts = "tts/pocket-linux"
+llm = "llm/llamacpp-amd"
+
+[harness]
+tokenizer_dir = "${models}/speakrail-12b/tokenizer"
+voice = "jane"            # one of Pocket's built-in voices
+llm_lora = "speakrail"
+llm_base_model = "speakrail-base"
+turn_k = 1                # all_ant80 was benchmarked at K=1
+spec = true
+ant4 = ""                 # upstream: on audio.cpp its confirming peek collides with the LLM and TTS starting
+peek_frames = 10
+notes = false             # no base slot on the 12B (see the header)
+tool_hold_ms = 300
+
+[params."llm/llamacpp-amd"]
+lora_slots = "2"          # reply/decision + the speculative draft
+base_slots = "0"
+ctx_per_slot = "49152"
+kv_type = "q8_0"
+ctx_checkpoints = "16"     # measured: rewinds are 1-4 tokens ~90 % of the time; each checkpoint is a host copy (12B 170 MiB)
+
+[run]
+phrase_cache = true
+
+[fidelity]
+reference = "nvidia-12b-24gb"
+agree = 0.95
+
+[evidence]
+machine = "an RX 9070 XT (16 GB, Resizable BAR off) desktop, Linux"
+date = "2026-11-20"
+tapes = "speakrail verify 0.2.0 on GPU: PASS (5 tapes, 11 replies); fidelity 109/109 on GPU; misses the latency target"
+last_word_to_ear_ms = "1060/1760"

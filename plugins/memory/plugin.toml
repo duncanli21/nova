@@ -1,0 +1,27 @@
+name = "memory"
+description = "Long-term memory for the assistant: facts it keeps, short summaries of earlier conversations, and the tail of the last one; with auto on, sends each finished conversation to the helper."
+ability = "remember facts and past chats"
+version = "0.1.0"
+# `plugin list` prints contacts and not the description, so the one thing this plugin can send away
+# is said here.
+contacts = ["whatever fills the helper slot, when auto is on"]
+hosted_model = false
+secrets = []
+python_requires = []
+
+[config]
+# The most characters of remembered facts that go into every prompt. Larger than the limit for a
+# prompt fact (plugin_fact_max_chars) and the whole block is left out, so the check refuses it.
+max_chars = 1500
+# After each conversation, ask the helper for a summary and for lasting facts. This sends the
+# whole conversation to whatever fills the helper slot, which may be a hosted model.
+auto = false
+# The prompt gets the summaries of conversations from the last this-many days.
+digest_days = 3.0
+# The most characters of summaries that go into the prompt, newest first.
+digest_chars = 700
+# A conversation needs this many things said by the user to get a summary.
+digest_min_turns = 2
+# A new session within this many minutes of the last one starts with the end of it. 0 turns it
+# off.
+continuity_min = 30.0

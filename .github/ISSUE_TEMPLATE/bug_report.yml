@@ -1,0 +1,93 @@
+name: Bug report
+description: Something does not work as it should.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please remove access keys, tokens, personal data and anything else
+        private before pasting logs. For a security problem, use the Security tab instead of this
+        form (see SECURITY.md).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what Nova did, and what you expected instead.
+      placeholder: I said "turn on the kitchen light" and Nova said it could not find the device.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest steps that show the problem, and how often it happens.
+      placeholder: |
+        1. Start Nova with `speakrail start`
+        2. Open the page and say ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Nova version
+      description: The output of `speakrail --version`.
+    validations:
+      required: true
+  - type: input
+    id: layout
+    attributes:
+      label: Layout
+      description: The setup in use (`speakrail config` shows it), or attach your own layout file with personal paths removed.
+      placeholder: nvidia-12b-24gb
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Hardware
+      description: The graphics card or Mac, its memory, the driver and the OS.
+      placeholder: |
+        Linux, NVIDIA RTX 4090 24 GB, driver 000.00
+        or: macOS 15 on an Apple M2 Pro, 16 GB
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Linux, NVIDIA
+        - Linux, AMD (Vulkan)
+        - macOS, Apple Silicon
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reports
+    attributes:
+      label: Nova's own report
+      description: |
+        Paste the output of `speakrail doctor` and `speakrail status`. On the AMD scripts, also run
+        `scripts/amd/novactl.sh preflight` and `scripts/amd/novactl.sh status`.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: The relevant lines from the harness or engine log, with keys and personal data removed.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues for the same problem.
+          required: true
+        - label: I removed access keys, tokens, passwords and personal data from everything I pasted.
+          required: true

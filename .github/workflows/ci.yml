@@ -1,0 +1,50 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # test_credit reads the upstream base commit, and the PR secret scan needs the base.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the package and the check tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ./nova_core pytest uv
+
+      # Some tests render Gemma's chat template and tokenize text, so they need the tokenizer
+      # files even though no model runs. The layouts pin this revision.
+      - name: Fetch the test tokenizer
+        run: |
+          mkdir -p "$RUNNER_TEMP/tokenizer"
+          base="https://huggingface.co/speakrail/gemma-4-12B-it-qat-Speakrail/resolve/f1004b2763dafee266f108bb2f5167554b984c48/tokenizer"
+          for file in tokenizer.json tokenizer_config.json chat_template.jinja; do
+            curl -fsSL "$base/$file" -o "$RUNNER_TEMP/tokenizer/$file"
+          done
+          echo "SPEAKRAIL_TOKENIZER_DIR=$RUNNER_TEMP/tokenizer" >> "$GITHUB_ENV"
+
+      # scripts/check.sh is the one definition of the checks: the pinned ruff, the privacy scan,
+      # the import-direction rules, then the CPU and stub tests. It already leaves out the tests
+      # that start real engines. PYTHON points it at this runner's interpreter instead of .venv.
+      - name: Lint, import rules and CPU tests
+        run: PYTHON=python scripts/check.sh
+
+      - name: Scan the pull request's changes for secrets
+        if: github.event_name == 'pull_request'
+        run: |
+          scripts/scrub_check.sh \
+            --range "${{ github.event.pull_request.base.sha }}..HEAD" --generic-only

@@ -1,0 +1,10 @@
+name = "go_away"
+description = "Sends the assistant to sleep when you say go away, stop listening or go to sleep while the wake word is on: she finishes her reply, then waits for her name again."
+ability = "go to sleep when told"
+version = "0.1.0"
+contacts = []
+hosted_model = false
+secrets = []
+python_requires = []
+
+[config]

@@ -1,0 +1,12 @@
+name = "fireworks"
+description = "Answers ask_frontier, the assistant's question to a bigger, smarter model, with a model hosted on Fireworks; pay per use with your own key."
+ability = "ask a bigger model hard questions"
+version = "0.1.0"
+contacts = ["api.fireworks.ai, the Fireworks API (paid)"]
+hosted_model = true
+secrets = ["FIREWORKS_API_KEY"]
+python_requires = ["aiohttp"]
+
+[config]
+# The Fireworks model that answers (its account path). Prices in ask.py are this model's.
+model = "accounts/fireworks/models/glm-5p3-flash"

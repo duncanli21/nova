@@ -1,0 +1,21 @@
+name = "tailscale"
+description = "Serves the assistant on your Tailscale tailnet over HTTPS, tailnet only, and trusts the logins you list as if they had the access key. Never Funnel: nothing is exposed to the internet."
+version = "0.1.0"
+contacts = []
+hosted_model = false
+secrets = []
+python_requires = []
+
+[config]
+# The `tailscale` program: a name on the server's PATH, or an absolute path (no ~). A test points
+# this at a fake program, so nothing here ever reaches the real daemon.
+binary = "tailscale"
+# The tailnet's own name for this machine, as `tailscale serve status` shows it, e.g.
+# "host.tailnet.ts.net". Set, the page's Origin check accepts it even when serve rewrites Host;
+# empty relies on serve keeping Host, which it does today.
+hostname = ""
+# The tailnet logins (as tailscale shows them, e.g. "you@example.com") trusted as the owner: they
+# get the page the access key gives, with no key. Every other tailnet visitor gets the keyless
+# session (voice and the enabled plugins' tools, but no agents and no drawer), and the key still
+# works for everyone. Empty trusts no one.
+trusted_logins = []

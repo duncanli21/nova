@@ -1,0 +1,10 @@
+.venv/
+.venv
+__pycache__/
+*.wav
+*.mp3
+*.pcm
+.env*
+secrets.env
+.pytest_cache/
+.ruff_cache/

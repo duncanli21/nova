@@ -1,0 +1,36 @@
+name = "places"
+description = "Finds nearby businesses and plans trips around the home by transit, walking, driving or cycling (get_around), over OpenStreetMap services, or Google's when a key is set."
+ability = "find places and plan trips"
+version = "0.1.0"
+# Every host the code can reach. The Google pair only with GOOGLE_MAPS_API_KEY set, inside the
+# monthly free caps counted in the data folder.
+contacts = [
+  "overpass-api.de",
+  "overpass.kumi.systems",
+  "overpass.private.coffee",
+  "maps.mail.ru",
+  "nominatim.openstreetmap.org",
+  "photon.komoot.io",
+  "router.project-osrm.org",
+  "routing.openstreetmap.de",
+  "the Transitous server of the transitous_url setting (api.transitous.org by default)",
+  "places.googleapis.com, with GOOGLE_MAPS_API_KEY",
+  "mapstools.googleapis.com, with GOOGLE_MAPS_API_KEY",
+]
+hosted_model = false
+secrets = ["GOOGLE_MAPS_API_KEY"]
+python_requires = ["aiohttp"]
+
+[config]
+# The home's street address, geocoded once (the point is cached in the data folder, keyed by a
+# hash). Private: never logged, never shown to the model.
+home_address = ""
+# The home's latitude and longitude in degrees, as text; both or neither. Used when no plugin fills
+# the home_position slot. Private like the address.
+home_lat = ""
+home_lon = ""
+# The Transitous server for public transport trips.
+transitous_url = "https://api.transitous.org"
+# With no mode asked, a destination farther than this many kilometres is a transit trip, a nearer
+# one a walk.
+transit_walk_max_km = 1.5

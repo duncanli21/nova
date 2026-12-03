@@ -1,0 +1,17 @@
+# gitleaks configuration.
+#
+# The only allowlisted strings are fake keys made up for tests: they are deliberately shaped like
+# secrets so a test can prove that a key is never echoed, and they open nothing. A real key must
+# never be added here; rotate it instead.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "fake keys used as test fixtures"
+regexes = [
+  '''fw-test-marker-[0-9a-f]{4}''',
+  '''access-test-marker-[0-9a-f]{4}''',
+  '''sk-live-4f9a8b7c6d5e''',
+  # RFC 6455's example Sec-WebSocket-Key ("the sample nonce"), not a secret
+  '''dGhlIHNhbXBsZSBub25jZQ==''',
+]

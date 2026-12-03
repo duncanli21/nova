@@ -1,0 +1,34 @@
+#!{python} -I
+# a fake `{name}` (speakrail.plugin_api.testing.FakeCLI): records this run, does what was queued
+import json, os, signal, subprocess, sys, time
+here = {here!r}
+# note the signal (a runner sends SIGTERM, not SIGKILL), then die of it as before
+def on_term(*_):
+    open(os.path.join(here, "term-%d" % os.getpid()), "w").close()
+    signal.signal(signal.SIGTERM, signal.SIG_DFL); os.kill(os.getpid(), signal.SIGTERM)
+signal.signal(signal.SIGTERM, on_term)
+# before stdin is read, which could block
+with open(os.path.join(here, "early-%d.json" % os.getpid()), "w") as f:
+    json.dump({{"pid": os.getpid(), "fd0": os.readlink("/proc/self/fd/0")}}, f)
+spec = json.load(open(os.path.join(here, "spec.json")))
+with open(os.path.join(here, "runs.jsonl"), "a+") as f:
+    f.seek(0); n = len(f.read().splitlines())
+runs = spec["runs"]
+run = runs[min(n, len(runs) - 1)]
+# a sleep in the same process group
+kid = None
+if run["hold"] or run.get("kid"):
+    kid = subprocess.Popen(["sleep", str(spec["hold_limit_s"])])
+rec = {{"argv": sys.argv, "stdin": sys.stdin.read() if sys.stdin else "", "env": sorted(os.environ),
+       "values": {{k: os.environ.get(k) for k in spec["show_env"]}}, "pid": os.getpid(),
+       "pgid": os.getpgid(0), "cwd": os.getcwd(), "kid": kid.pid if kid else None,
+       "nice": os.nice(0)}}
+with open(os.path.join(here, "runs.jsonl"), "a") as f: f.write(json.dumps(rec) + "\n")
+if run["hold"]:
+    t0 = time.monotonic()
+    release = os.path.join(here, "release")
+    while not os.path.exists(release) and time.monotonic() - t0 < spec["hold_limit_s"]:
+        time.sleep(0.02)
+    kid.kill(); kid.wait()
+sys.stdout.write(run["stdout"]); sys.stderr.write(run["stderr"])
+sys.exit(run["exit"])

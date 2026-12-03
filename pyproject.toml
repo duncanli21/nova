@@ -1,0 +1,14 @@
+[tool.ruff]
+line-length = 100
+extend-exclude = ["nova_core"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "C90", "SIM", "UP"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "plugins"]
+# Plugin tests have no __init__.py, so two plugins may each have a tests/test_x.py.
+addopts = "--import-mode=importlib"

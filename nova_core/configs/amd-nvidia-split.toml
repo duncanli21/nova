@@ -1,0 +1,59 @@
+# Gemma 12B + the Speakrail LoRA on llama.cpp (Vulkan) and Breeze TTS 2 on Breeze-TTS-2.cpp (Vulkan), on the AMD card;
+# Voxtral q4_k on audio.cpp's CUDA build, on an NVIDIA card. Two cards: the recognizer leaves the main card, which is
+# what lets the 12B and Breeze share a 16 GB one. Derived from amd-12b-48k, with Breeze in place of Pocket.
+# The LLM files are those of amd-12b-48k; the CUDA build of audio.cpp lives in <home>/bin/audiocpp-cuda (docs/amd.md).
+# Not measured: the two peaks below are estimates, not readings (see each). Replace them with what
+# `speakrail config gpus` shows after a run, in `[layout_override]` of nova.toml.
+# `[gpu]` names a vendor, which is enough while the machine has one card of it; a PCI slot says which, with two.
+# Only by name, or through `layout = "amd-nvidia-split"` in nova.toml: speakrail run --config amd-nvidia-split
+name = "amd-nvidia-split"
+status = "experimental"
+description = "Gemma 12B + Breeze TTS 2 on the AMD GPU, the recognizer on an NVIDIA GPU's CUDA build: 48k context, no notes"
+platform = "amd"
+priority = 12
+# estimate: amd-12b-48k's measured 12.8 + Breeze's 3.7 (amd-e4b-48k-breeze) - about 2.5 for the recognizer's weights, now on the other card
+memory_peak_gib = 14.0
+# amd-12b-48k's 16.0 + the Breeze model file
+disk_gib = 20.0
+
+[engines]
+asr = "asr/audiocpp-amd"
+tts = "tts/breeze-cpp"
+llm = "llm/llamacpp-amd"
+
+[gpu]
+asr = "nvidia"
+
+[gpu_peak_gib]
+# estimate: Voxtral q4_k's weights, its cache and the CUDA context
+nvidia = 4.0
+
+[harness]
+tokenizer_dir = "${models}/speakrail-12b/tokenizer"
+voice = "nova"           # a saved Breeze voice: ${models}/breeze-cpp/voices/<voice>.breeze
+llm_lora = "speakrail"
+llm_base_model = "speakrail-base"
+turn_k = 1               # all_ant80 was benchmarked at K=1
+spec = true
+ant4 = ""                # upstream: on audio.cpp its confirming peek collides with the LLM and TTS starting
+peek_frames = 10
+notes = false            # no base slot on the 12B (see amd-12b-48k)
+tool_hold_ms = 300
+
+[params."llm/llamacpp-amd"]
+lora_slots = "2"         # reply/decision + the speculative draft
+base_slots = "0"
+ctx_per_slot = "49152"
+kv_type = "q8_0"
+ctx_checkpoints = "16"   # measured: rewinds are 1-4 tokens ~90 % of the time; each checkpoint is a host copy (12B 170 MiB)
+
+[params."asr/audiocpp-amd"]
+audiocpp_dir = "${home}/bin/audiocpp-cuda"
+backend = "cuda"
+
+[run]
+phrase_cache = true
+
+[fidelity]
+reference = "nvidia-12b-24gb"
+agree = 0.95

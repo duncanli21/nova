@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>Sound test</title>
+<!-- Modified by the Nova project; see nova_core/CHANGES.md. -->
+<style>:focus-visible{outline:2px solid currentColor;outline-offset:2px}</style>
+<body style="font:16px system-ui;padding:2em">
+<button id="a">1. Beep (browser default rate)</button>
+<button id="b">2. Beep at 24 kHz (the rate the assistant uses)</button>
+<button id="c">3. Play a test line</button>
+<pre id="log"></pre>
+<script>
+const log = s => document.getElementById("log").textContent += s + "\n";
+async function beep(opts) {
+  try {
+    const ctx = new AudioContext(opts); await ctx.resume();
+    const o = ctx.createOscillator(), g = ctx.createGain(); g.gain.value = 0.2;
+    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.6);
+    log(`beep: state=${ctx.state} rate=${ctx.sampleRate} out=${ctx.destination.maxChannelCount}ch`);
+  } catch (e) { log("beep FAILED: " + e); }
+}
+document.getElementById("a").onclick = () => beep({});
+document.getElementById("b").onclick = () => beep({ sampleRate: 24000 });
+document.getElementById("c").onclick = async () => {
+  try {
+    const r = await fetch("soundtest.pcm"); const b = new Int16Array(await r.arrayBuffer());
+    const ctx = new AudioContext({ sampleRate: 24000 }); await ctx.resume();
+    const buf = ctx.createBuffer(1, b.length, 24000), ch = buf.getChannelData(0);
+    for (let i = 0; i < b.length; i++) ch[i] = b[i] / 32768;
+    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start();
+    log(`voice: ${b.length} samples, state=${ctx.state}`);
+  } catch (e) { log("voice FAILED: " + e); }
+};
+log("UA: " + navigator.userAgent);
+</script>

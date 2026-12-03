@@ -1,0 +1,51 @@
+name = "web_search"
+description = "Searches the web for the model (free keyless endpoints by default, a SearXNG server as the fallback, Serper or Brave with a key), reads the top pages, and hands a research question off to dig deeper."
+ability = "look things up on the web"
+version = "0.1.0"
+# Every host the code can reach. Serper and Brave only with backend naming them and their key set.
+contacts = [
+  "search.parallel.ai (backend keyless)",
+  "mcp.exa.ai (backend keyless)",
+  "api.keenable.ai (backend keyless)",
+  "the SearXNG server of the searxng_url setting (127.0.0.1:8888 by default)",
+  "the Firecrawl server of the firecrawl_url setting (127.0.0.1:3002 by default), which fetches the top result pages",
+  "google.serper.dev, with backend serper and SERPER_API_KEY",
+  "api.search.brave.com, with backend brave and BRAVE_API_KEY",
+]
+hosted_model = false
+secrets = ["SERPER_API_KEY", "BRAVE_API_KEY"]
+python_requires = ["aiohttp"]
+
+[config]
+# Where results come from: keyless (Parallel, Exa and Keenable, free and anonymous, tried in
+# keyless_vendors order), serper or brave (paid, with SERPER_API_KEY or BRAVE_API_KEY; without
+# the key or past paid_monthly_max, the keyless ones). The SearXNG server is the last fallback of
+# each, never a choice: an old "searxng" runs keyless.
+backend = "keyless"
+# The SearXNG server, and the upstream engines it is asked for (empty: these defaults).
+searxng_url = "http://127.0.0.1:8888/search"
+searxng_engines = "google,brave,duckduckgo,google cse"
+# A self-hosted Firecrawl that reads the top result pages; empty: the snippets only.
+firecrawl_url = "http://127.0.0.1:3002"
+# The most the page reading may take, in seconds; then the snippets go back.
+firecrawl_deadline_s = 2.5
+# One time budget for the whole search (every pass, the retry and the page reading), in seconds.
+# The tool's own limit (30 s) is only a backstop.
+budget_s = 4.0
+# An engine or vendor that failed is tried last for this many minutes.
+demote_min = 10.0
+# The keyless endpoints in the order they are tried (failover, never round-robin; empty: these).
+keyless_vendors = "parallel,exa,keenable"
+# Each keyless endpoint's own time limit, in seconds.
+keyless_timeout_s = 1.5
+# The most paid requests (Serper and Brave together) a calendar month (UTC), counted in
+# paid-quota.json in the plugin's data folder; past it, or with the counter unreadable, the free
+# ring. 0: never a paid request.
+paid_monthly_max = 1000
+# A thin result or a research question also starts one hand-off to dig deeper, in a session that
+# may hand off (at most one a turn, and one per question). Off by default: with an agent plugin
+# such as claude_code enabled, a hand-off is an agent that runs commands, started by a search.
+dig = false
+# How many results the model and the page get, and each SearXNG request's time limit in seconds.
+results = 5
+timeout_s = 2.5

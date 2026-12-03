@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -eu
+root="$(git rev-parse --show-toplevel)"
+if [ "$(git config --type=bool --get nova.scrubGenericOnly || true)" = "true" ]; then
+    exec "$root/scripts/scrub_check.sh" --staged --generic-only
+fi
+exec "$root/scripts/scrub_check.sh" --staged

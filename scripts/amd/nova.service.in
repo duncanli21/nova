@@ -1,0 +1,36 @@
+# Live Nova as a systemd user service. `scripts/amd/novactl.sh service-install` writes it to
+# ~/.config/systemd/user/nova.service with @REPO@ (the checkout it ran from), @NOVA_HOME@ and
+# @START_TIMEOUT_S@ filled in; install again from another checkout to point it there. novactl
+# up/down/restart/status drive it, and `systemctl --user` works too.
+[Unit]
+Description=Nova voice assistant
+# a broken install gives up after this many failed starts in this window instead of looping
+StartLimitIntervalSec=1800
+StartLimitBurst=5
+
+[Service]
+# started once the server says READY=1 (run.py, with its ready line: the stack loaded, the page
+# answering); only the main process, the server novactl serve execs, may say so
+Type=notify
+NotifyAccess=main
+TimeoutStartSec=@START_TIMEOUT_S@
+# no PATH: the installing shell's is not the server's (novactl serve builds it)
+Environment="NOVA_HOME=@NOVA_HOME@"
+# what Nova knows the unit by (%n is its name): what must outlive a stop starts outside it
+Environment="NOVA_SERVICE_UNIT=%n"
+ExecStart="@REPO@/scripts/amd/novactl.sh" serve
+# a stop sends SIGTERM to the server alone, which stops the harness, then the engines, in order;
+# whatever is left of the unit is killed then, so no engine outlives it
+KillMode=mixed
+# the harness's 10 s and each engine's 12 s + 5 s (run.py, supervisor.py STOP_TIMEOUT_S), with room
+TimeoutStopSec=120
+Restart=on-failure
+# long enough for a crashed stack's VRAM to be given back before the next try
+RestartSec=10
+# serve exits 2 when the GPU is not free (a game holds it): a crash then stays down rather than
+# taking the VRAM in a loop. Only the main process's exit counts here, so the check is in serve,
+# not an ExecStartPre.
+RestartPreventExitStatus=2
+
+[Install]
+WantedBy=default.target

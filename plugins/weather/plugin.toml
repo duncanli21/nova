@@ -1,0 +1,27 @@
+name = "weather"
+description = "Current weather and a short forecast from Open-Meteo (free, no key), for the configured place, the assistant's `home_city`, or any city asked about."
+ability = "check the weather and the forecast"
+version = "0.1.0"
+# Every host the code can reach: the forecast and the place-name lookup, both keyless.
+contacts = [
+  "api.open-meteo.com (forecast)",
+  "geocoding-api.open-meteo.com (place names)",
+]
+hosted_model = false
+secrets = []
+python_requires = ["aiohttp"]
+
+[config]
+# The place the weather is for: a city name, with the country or state after a comma when there
+# are several ("Berlin" or "Berlin, Germany"). Empty uses the assistant's `home_city`.
+# Geocoded once and cached in the data folder.
+location = ""
+# Exact coordinates in decimal degrees, as text; both or neither, and they win over `location`.
+latitude = ""
+longitude = ""
+# metric: degrees Celsius; imperial: degrees Fahrenheit.
+units = "metric"
+# How many days a "this week" forecast covers, today included (1-7).
+days = 3
+# The most one Open-Meteo request may take, in seconds.
+timeout_s = 5.0

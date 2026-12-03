@@ -1,0 +1,6 @@
+# Same pins as upstream engines/llm/mlx/requirements.txt (the reference): the Speakrail tokenizer_config is transformers-v5 format
+# ("backend": "tokenizers"); 4.x falls back to a sentencepiece GemmaTokenizer and fails (no tokenizer.model).
+aiohttp==3.14.5
+numpy==2.3.5
+transformers==5.17.0
+jinja2>=3.1

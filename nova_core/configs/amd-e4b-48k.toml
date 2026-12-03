@@ -1,0 +1,50 @@
+# Gemma E4B + the Speakrail LoRA on llama.cpp (Vulkan), Voxtral q4_k on audio.cpp (Vulkan), Pocket on the CPU, on one
+# RX 9070 XT (16 GB, shared with the desktop). Derived from nvidia-e4b-16gb.
+# The LLM GGUF is Google's QAT Q4_0 with Speakrail's trained token rows written in (token_embd + per_layer_token_embd, Q6_K) and
+# the LoRA as a runtime adapter: decision fidelity on the CPU build 118/118 vs nvidia-e4b-16gb.
+# Notes on: 3 LoRA slots + 1 base slot for the notes thinker.
+# Only by name: speakrail run --config amd-e4b-48k
+name = "amd-e4b-48k"
+status = "experimental"
+description = "Gemma E4B on llama.cpp (Vulkan), Voxtral q4_k on audio.cpp, Pocket on the CPU, on one 16 GB AMD GPU: 48k context, notes on"
+platform = "amd"
+priority = 11
+memory_peak_gib = 9.3    # measured (sysfs VRAM poll, 100 ms)
+disk_gib = 12.0
+
+[engines]
+asr = "asr/audiocpp-amd"
+tts = "tts/pocket-linux"
+llm = "llm/llamacpp-amd-e4b"
+
+[harness]
+tokenizer_dir = "${models}/speakrail-e4b/tokenizer"
+voice = "jane"
+llm_lora = "speakrail"
+llm_base_model = "speakrail-base"
+turn_k = 1
+spec = true
+ant4 = ""
+peek_frames = 10
+notes = true
+tool_hold_ms = 300
+
+[params."llm/llamacpp-amd-e4b"]
+lora_slots = "3"
+base_slots = "1"
+ctx_per_slot = "49152"
+kv_type = "q8_0"
+ctx_checkpoints = "16"     # measured: rewinds are 1-4 tokens ~90 % of the time; each checkpoint is a host copy (12B 170 MiB)
+
+[run]
+phrase_cache = true
+
+[fidelity]
+reference = "nvidia-e4b-16gb"
+agree = 0.95
+
+[evidence]
+machine = "an RX 9070 XT (16 GB, Resizable BAR off) desktop, Linux"
+date = "2026-11-20"
+tapes = "speakrail verify 0.2.0 on GPU: PASS twice (5 tapes, 11 replies each); fidelity 118/118 on GPU"
+last_word_to_ear_ms = "800/1050 (second run; first 810/1080)"

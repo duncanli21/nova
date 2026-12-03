@@ -1,0 +1,473 @@
+# Nova's core settings. Copy this file to nova.toml in Nova's home folder (~/.nova by default,
+# or the folder named by NOVA_HOME).
+# Every setting is shown at its default, commented out: copying this file changes nothing until
+# you remove the # in front of a line and edit it. Each plugin's `enabled` line is shown true, so
+# removing its # switches that plugin on; every other line is at the plugin's default.
+#
+# Environment variables of the same setting override this file. So does the settings drawer (the
+# panel in Nova's web page), for the settings it controls: the persona, the voice, audio.duck_gain,
+# audio.echo_window_s, and the wake, thinking-sound and mood switches with the page volume levels
+# and the filler wait (those last ones are not in this file). See docs/configuration.md.
+# Secrets such as API keys never go here; put them in secrets.env in the same folder.
+
+# The layout (also called a preset): which engines run and on which graphics card. Most people
+# name one from nova_core/configs and stop there. Giving your own layout file instead is advanced
+# (never both). See "The layout" in docs/configuration.md.
+# layout = "nvidia-12b-24gb"
+# layout_file = "~/my-layout.toml"
+
+# Advanced: change only what differs on this machine; most people never need this.
+# [layout_override]
+# memory_peak_gib = 13.0
+# [layout_override.harness]
+# voice = "my-saved-voice"
+# [layout_override.gpu]
+# asr = "0000:02:00.0"
+
+[assistant]
+# What the household calls the assistant. The wake word is set separately under [wake].
+# name = "Nova"
+# Name of the persona file (<persona>.md) that gives the assistant its identity and manner.
+# persona = "nova"
+# Voice for speech: a .wav file path or the name of a saved voice. The setup's config chooses
+# the voice unless this is set.
+# voice = ""
+# City the assistant treats as home, used for local questions such as the weather.
+# home_city = "London"
+# Time zone of home as an IANA name, used for dates, times and reminders.
+# timezone = "Europe/London"
+# Facts about your home for the assistant, one sentence each, separated by "|". Empty adds none.
+# extra_facts = ""
+# Whether the prompt lists the abilities the enabled plugins give, in plain words.
+# abilities_fact = true
+
+[tts]
+# Register the five reference voices that ship with Nova (heart, ivy, michael, george, fenrir) on
+# the Breeze speech server at start, so they appear in the voice drawer. It never replaces a voice
+# of your own with the same name. Turn it off to leave the server's voice list untouched.
+# See "Voices" in docs/configuration.md.
+# default_voices = true
+
+[voice_design]
+# The line a voice designed in the drawer speaks, in the sample and in the reference it keeps. Its
+# words are also the kept voice's transcript, so write it as it should be said aloud. A line of 15
+# to 25 words gives a 10-20 second reference. See "Describe a voice" in docs/configuration.md.
+# text = "The harbour lights came on one by one as the tide began to turn."
+# Longest a kept reference may run, in whole seconds (5 to 30). The model decides the real length
+# from the line; this only stops a run-on. 20 keeps a line of about 25 words; lower it if your
+# designed voices drag their pacing into every reply.
+# seconds = 20
+# How hard a design follows its description, 1.0 to 2.0. 1.0 is the least it can follow (guidance
+# off); above about 2 the output turns harsh, so 1.5 is a middle setting for a description that
+# names an age, a pace and a texture.
+# cfg = 1.5
+
+[wake]
+# Names that wake the assistant, separated by commas. Empty means it always listens; name
+# a word here to make it wait to hear it. A single plain word (letters a-z) works best.
+# word = ""
+# Extra spellings the speech recogniser might produce for the wake word, separated by commas.
+# variants = ""
+# Seconds of quiet after which the assistant goes back to sleep and waits for its wake word.
+# timeout_s = 10.0
+# Milliseconds of silence needed before the wake word for it to count, unless a short lead-in
+# ("hey", "ok", "hi", "um" and the like) comes right before it.
+# gap_ms = 350.0
+# Whether the wake word also counts in the middle of a sentence when punctuation shows you are
+# addressing it ("Sorry, <word>, what time is it"). The words before it are dropped, unless it ends
+# the phrase ("is that right, <word>?"). false: only the start of a phrase counts (see gap_ms).
+# Full rules: "wake in_phrase" in docs/configuration.md.
+# in_phrase = true
+
+[turns]
+# A "turn" is one go at speaking; the "head" is the small model that guesses whether you have
+# finished. See "Turns and end of turn" in docs/configuration.md. A setting ending in _tau is a
+# confidence from 0 to 1: higher is more cautious, lower is more eager.
+# Pause, in milliseconds, after which Nova decides you have finished even if the head is unsure.
+# Lower answers sooner but may cut off a long pause; 0 turns this safety net off.
+# silence_ms = 1000
+# How sure the head must be that you have finished. Raise it if Nova cuts you off mid-sentence;
+# lower it if Nova waits too long after you stop.
+# turn_tau = 0.9
+# How sure the head must be before Nova starts preparing a "speculative" reply (spoken only if
+# you really have finished, thrown away otherwise). Lower starts earlier and wastes more work.
+# spec_tau = 0.5
+# How sure the language model must be that it should speak before a prepared reply goes out early.
+# Lower is faster but risks speaking into a pause; higher waits.
+# early_tau = 0.99
+# Whether that early release still asks the head whether you have carried on speaking. false
+# releases on the model's decision alone: ~145 ms sooner on most turns (estimate).
+# early_retest = true
+# Extra 80 ms frames waited so the recogniser can deliver your last word (only when it cannot be
+# "peeked", i.e. asked for words so far). Raise it if the last word goes missing; 0 is earliest.
+# commit_extra_frames = 2
+
+[audio]
+# "Ducking": the assistant lowers its own volume while you talk over it. This is the volume it
+# drops to, from 0 (silent) to 1 (full volume, no dip). Raise it if the dip is distracting.
+# duck_gain = 0.5
+# How many 80 ms frames in a row must sound like speech (at least duck_tau) before the volume
+# drops; raise it if room noise makes the assistant duck for nothing.
+# duck_frames = 2
+# How sure the head must be that each of those frames is speech, above 0 up to 1.
+# duck_tau = 0.99
+# A word the recogniser heard from you within this many seconds also ducks, with no frame
+# count. Must be above 0.
+# duck_word_s = 1.5
+# Seconds during which words the assistant just spoke are ignored if heard back through the
+# microphone (echo), so it does not answer itself. 0 turns the filter off.
+# echo_window_s = 8.0
+
+[context]
+# Largest conversation the model keeps, in tokens (about 1.3 per word). 0 uses the engine's limit.
+# max_ctx = 0
+
+[stack]
+# Folder holding the downloaded models. Empty means the models folder inside Nova's home folder.
+# models_dir = ""
+# Address the web interface listens on. 127.0.0.1 means this computer only.
+# ui_host = "127.0.0.1"
+# Port the web interface listens on.
+# ui_port = 8080
+# Hardware platform to run on: amd, cuda or apple. Empty means the detected platform whose card
+# has the most memory; name one to keep a machine with two kinds of GPU on that one.
+# platform = ""
+
+[gpu_guard]
+# Used VRAM in GB above which scripts/amd/novactl.sh calls a card busy and refuses to start.
+# A desktop alone (compositor, shell, browser) holds about 2 GB and a game takes many, so this
+# default lets a bare desktop start and still catches a game.
+# max_used_gb = 3.0
+[gpu_guard.max_used_gb_by_gpu]
+# A limit for one card, by the name a layout's [gpu] gives it (a vendor or a PCI slot); the first
+# card, which a layout does not name, goes by its vendor (amd) or "main". A card not named here
+# uses max_used_gb above.
+# nvidia = 1.0
+
+[access]
+# Whether the page needs its access key for agent hand-offs, the settings drawer and restart.
+# false makes every page trusted; Nova refuses to start with false unless the web interface
+# listens on this computer only (see ui_host under [stack]).
+# require_key = true
+# Extra host names the page may be opened under, comma-separated, no port. Nova answers only to
+# localhost, 127.0.0.1, [::1] and ui_host; list a LAN name here to open it by that name.
+# See allowed_hosts in docs/configuration.md.
+# allowed_hosts = ""
+
+[logging]
+# Folder where finished sessions are saved. Empty means sessions are not saved.
+# sessions_dir = ""
+# Whether a saved session includes the audio recording (true or false).
+# session_audio = true
+
+# Plugins are turned on with a [plugins.<name>] table holding enabled = true, plus that plugin's
+# settings; see plugins/<name>/README.md. Each plugin that ships with the clone is below with
+# every setting at its default.
+# The order of the tables sets the order of the plugins' tools and facts in the prompt.
+
+# Calendars of an iCloud account. The app-specific password goes in secrets.env as
+# ICLOUD_APP_PASSWORD.
+# [plugins.calendar]
+# enabled = true
+# Apple ID the calendars belong to.
+# user = ""
+# Calendar names the assistant may read. Sharing a calendar does not add it here.
+# calendars = []
+
+# [plugins.home_assistant]
+# enabled = true
+# Address of your Home Assistant server. The access token goes in secrets.env as HA_TOKEN.
+# url = ""
+# Device types besides lights, fans, switches, the thermostat and media players that voice may
+# control; locks, alarms, covers, garage doors and valves are refused unless listed here.
+# allow = []
+# Rooms whose floor Home Assistant does not know, as "Room=floor".
+# area_floors = []
+# The phone's notify service in Home Assistant, as domain.service. Empty means no phone pushes.
+# notify = ""
+# Speak and push a timed to-do when it is due.
+# reminders = true
+
+# Summarising a long conversation (SPEAKRAIL_SUMMARISE) needs a plugin that fills the helper slot.
+# This one asks your own Hermes Agent; the text goes to your Hermes' model provider. Its agent
+# setting also makes it answer the claude_code hand-off (it replaces SPEAKRAIL_CLAUDE with
+# SPEAKRAIL_DELEGATE=hermes); with claude_code enabled too, the table first in this file does.
+# [plugins.hermes]
+# enabled = true
+# Answer background text jobs; false keeps the plugin on and leaves the job to another plugin.
+# helper = true
+# The model that answers them.
+# helper_model = "claude-haiku-5-5"
+# Answer the hand-off, for a session with the access key. Off unless set.
+# agent = false
+# Its model (empty: Haiku, then Sonnet), toolsets, seconds per run, and folder (empty: home).
+# agent_model = ""
+# agent_toolsets = "web,file,session_search,memory,skills,todo"
+# agent_budget_s = 300.0
+# agent_cwd = ""
+# With agent on, code jobs another plugin starts: their toolsets, turns (1 to 200), and models by
+# tier (empty: Hermes' own default).
+# improve_toolsets = "terminal,file,web"
+# improve_max_turns = 60
+# improve_model = ""
+# improve_model_strong = ""
+# Cancelling a tracked hand-off (a code job, hidden too: whatever this says; none is served
+# without the stop) also asks Hermes to stop its turn, through Hermes' internals (may stop working
+# after a Hermes upgrade), with Hermes' own Python and install folder (empty: the ones the command
+# file names, read from its first lines).
+# stop_on_cancel = true
+# helper_python = ""
+# hermes_root = ""
+# Answer ask_frontier, hard questions for a bigger model (replaces SPEAKRAIL_FRONTIER=hermes).
+# Off unless set; with fireworks enabled too, the table first in this file answers.
+# frontier = false
+# The Hermes toolsets a question may use.
+# frontier_toolsets = "web"
+# The model it uses, separate from agent_model (empty: Haiku).
+# frontier_model = ""
+# Hermes' provider for all of them (empty: Hermes' own default).
+# provider = "anthropic"
+# The Hermes executable: a name on the service's PATH, or a full path.
+# command = "hermes"
+# Each kind of job's Hermes session, "tracked" or "hidden": a tracked hand-off or question keeps
+# the task, its context and the last 30 lines said as a normal Hermes session (listed with yours,
+# searchable by your later Hermes agents, kept until you delete it); hidden keeps it out of your
+# lists. The title starts with session_title_prefix ({name}: the assistant's name). A question
+# from a page without the access key or an API client is always hidden.
+# session_handoff = "tracked"
+# session_frontier = "tracked"
+# session_improve = "tracked"
+# session_helper = "hidden"
+# session_title_prefix = "{name}: "
+
+# Spoken tasks and questions handed to Claude Code on this computer (the claude_code tool), for a
+# session that presents the access key. It reads files and runs commands; the task goes to
+# Anthropic through your logged-in Claude Code subscription. Before enabling: see
+# plugins/claude_code/README.md.
+# [plugins.claude_code]
+# enabled = true
+# The Claude Code executable: a name on the service's PATH, or an absolute path (no ~).
+# command = "claude"
+# The model Claude Code uses (claude -p --model). Empty means the CLI's own default.
+# model = ""
+# Claude Code's permission mode (claude -p --permission-mode).
+# permission_mode = "auto"
+# The folder Claude Code works in. Empty means the home folder.
+# cwd = ""
+# The longest one hand-off may run, in seconds (1 to 3600); it is stopped 30 s after this.
+# limit_s = 900.0
+
+# ask_frontier: hard questions go to a bigger model hosted on Fireworks, paid per use with your
+# FIREWORKS_API_KEY (in secrets.env). The key alone no longer turns it on: this table does. Every
+# question's tokens and cost go to frontier_tasks.jsonl in the plugin's data folder.
+# [plugins.fireworks]
+# enabled = true
+# The Fireworks model that answers (its account path). Prices in ask.py are this model's.
+# model = "accounts/fireworks/models/glm-5p3-flash"
+
+# Long-term memory: facts the assistant keeps, summaries of earlier conversations, and the end of
+# the last one after a reconnect.
+# [plugins.memory]
+# enabled = true
+# The most characters of remembered facts that go into every prompt.
+# max_chars = 1500
+# After each conversation, ask the helper for a summary and for lasting facts. This sends the
+# whole conversation to whatever fills the helper slot, which may be a hosted model.
+# auto = false
+# The prompt gets the summaries of conversations from the last this-many days.
+# digest_days = 3.0
+# The most characters of summaries that go into the prompt, newest first.
+# digest_chars = 700
+# A conversation needs this many things said by the user to get a summary.
+# digest_min_turns = 2
+# A new session within this many minutes of the last one starts with the end of it. 0 turns it
+# off.
+# continuity_min = 30.0
+
+# Named countdown timers. No settings.
+# [plugins.timers]
+# enabled = true
+
+# Read-only health checks of this Linux machine.
+# [plugins.system_check]
+# enabled = true
+# The folder the server saves sessions in ([logging] sessions_dir), for the context numbers of
+# the assistant's own check. Empty leaves them out.
+# sessions_dir = ""
+# A command, as a list of words, that prints the speech engines' status. Empty leaves the
+# engines out of the assistant's own check.
+# status_command = []
+
+# Places and trips around the home (get_around). GOOGLE_MAPS_API_KEY in secrets.env adds Google's
+# results inside the monthly free caps. Before enabling: see plugins/places/README.md.
+# [plugins.places]
+# enabled = true
+# The home's street address; private, never logged or shown to the model.
+# home_address = ""
+# Or the home's latitude and longitude in degrees, as text; both or neither.
+# home_lat = ""
+# home_lon = ""
+# The Transitous server for public transport trips.
+# transitous_url = "https://api.transitous.org"
+# With no mode asked, a destination farther than this many kilometres is a transit trip, a
+# nearer one a walk.
+# transit_walk_max_km = 1.5
+
+# [plugins.web_search]
+# enabled = true
+# Where results come from: keyless (free Parallel, Exa and Keenable), or the paid serper or brave
+# (with SERPER_API_KEY or BRAVE_API_KEY in secrets.env). The SearXNG server is the last fallback
+# of each, never a choice: an old "searxng" runs keyless.
+# backend = "keyless"
+# The SearXNG server, and the upstream engines it is asked for (empty: these).
+# searxng_url = "http://127.0.0.1:8888/search"
+# searxng_engines = "google,brave,duckduckgo,google cse"
+# A self-hosted Firecrawl that reads the top result pages; empty: the snippets only.
+# firecrawl_url = "http://127.0.0.1:3002"
+# The most the page reading may take, in seconds.
+# firecrawl_deadline_s = 2.5
+# One time budget for the whole search, in seconds (the tool's own 30 s limit is a backstop).
+# budget_s = 4.0
+# An engine or endpoint that failed is tried last for this many minutes.
+# demote_min = 10.0
+# The keyless endpoints, in the order they are tried (empty: these), and each one's time limit.
+# keyless_vendors = "parallel,exa,keenable"
+# keyless_timeout_s = 1.5
+# The most paid requests (Serper and Brave together) a calendar month; past it, the free ring.
+# paid_monthly_max = 1000
+# A thin result or a research question also starts one hand-off to dig deeper. Off by default: the
+# hand-off is an agent (claude_code, hermes) that can run commands, started by a search.
+# dig = false
+# How many results the model gets, and each SearXNG request's time limit in seconds.
+# results = 5
+# timeout_s = 2.5
+
+# Self-improvement: the assistant fixes and changes itself on a git branch when you ask.
+# [plugins.self_improve]
+# enabled = true
+# The folder of the live checkout. Empty means <checkout>-live beside the checkout.
+# live_dir = ""
+# The branch the live checkout follows.
+# base_branch = "main"
+# The branch the live checkout is on; each fix is cut from it.
+# live_branch = "live"
+# Where the jobs' worktrees go. Empty means <home>/plugin_data/self_improve/worktrees.
+# worktrees_dir = ""
+# The command the gate runs in a fix's worktree, as an argv list (no shell).
+# check_command = ["scripts/check.sh"]
+# The commands that restart the assistant and report its health, as argv lists (no shell).
+# restart_command = []
+# status_command = []
+# Run before an install's merge; a refusal holds the install. It must not refuse while the
+# assistant is running.
+# preflight_command = []
+# How often, and for how long at most, a refused restart is tried again, in seconds.
+# restart_retry_s = 60.0
+# restart_retry_max_s = 1800.0
+# The most jobs that may wait or run at once.
+# queue_max = 5
+# The longest one worker run may take, in seconds.
+# worker_limit_s = 1500.0
+# The longest the gate's tests may take, in seconds.
+# gate_limit_s = 900.0
+# How long an awake session must be quiet before an install may restart the assistant, in seconds.
+# idle_quiet_s = 120.0
+# Ask the user to confirm how each fix is sorted before it is installed.
+# confirm_sorting = false
+
+# "Go away", "stop listening" or "go to sleep" send her to sleep after the reply; needs the wake
+# word on. No settings.
+# [plugins.go_away]
+# enabled = true
+
+# "Switch to <persona> mode" or "<persona> mode on" switch to any listed persona for the session;
+# "switch back to normal mode" brings your own back. No settings.
+# [plugins.persona_switch]
+# enabled = true
+
+# "Switch to <voice> voice" or "use <voice> voice" pick any voice the speech server lists (the
+# drawer's voice list; the pick lasts); "switch back to normal voice" restores the default. No
+# settings.
+# [plugins.voice_switch]
+# enabled = true
+
+# A reply may start with a mood tag such as [excited] or [whisper]: never spoken or shown, it makes
+# that reply's speech sound that way (Breeze voices). Whether moods are on is also a live setting
+# (`voice_moods`, in the drawer's API); `on` is what it starts as.
+# [plugins.voice_moods]
+# enabled = true
+# on = true
+# How strongly the voice follows the mood (1 = barely; past about 2 sounds harsh).
+# cfg_scale = 1.8
+# The wording that tells the voice how to sound for each mood tag. Blank one to drop that mood.
+# mood_warm = "Speak warmly and kindly, with a gentle smile in the voice."
+# mood_excited = "Speak with energy and excitement, upbeat and lively."
+# mood_dry = "Speak in a dry, deadpan tone with understated sarcasm."
+# mood_calm = "Speak slowly and calmly, soothing and relaxed."
+# mood_whisper = "Whisper softly, close and quiet."
+# mood_serious = "Speak in a serious, measured and grave tone."
+# Voice names moods are limited to (empty: every Breeze voice), and voices to leave out.
+# voices_allow = []
+# voices_deny = []
+
+# One short filler such as "Hmm." while a slow reply is starting, from the voice's phrase cache
+# (Breeze voices). Whether fillers are on is also a live setting (`thinking_sounds`, in the
+# drawer's API); `on` is what it starts as.
+# [plugins.thinking_sounds]
+# enabled = true
+# on = true
+# Seconds a reply may go without sound before one filler is said. Lower fills more silences.
+# delay_s = 1.2
+# The phrases it picks from.
+# fillers = ["Hmm.", "Hmm, let me think.", "Um,", "Let's see..."]
+
+# Notes in an Obsidian vault (a folder of Markdown files), only inside the allowed folders: make a
+# note, add to a note, read a note, search notes. It does not load until `vault` is set.
+# [plugins.obsidian]
+# enabled = true
+# The folder of your Obsidian vault.
+# vault = ""
+# The only folders (inside the vault) the assistant may touch, and the one new notes go in.
+# allowed = ["Assistant"]
+# inbox = "Assistant"
+# Whether it may read notes, and whether it may write them (off until you say so).
+# read_notes = true
+# write_notes = false
+# The most characters it reads from, or writes to, one note.
+# read_chars = 3000
+# write_chars = 4000
+# How many search hits it returns, and how long each preview is, in characters.
+# search_results = 5
+# snippet_chars = 160
+
+# The assistant on your Tailscale tailnet, HTTPS and tailnet only, plus the logins trusted as the
+# owner. Never Funnel: nothing is exposed to the internet. See plugins/tailscale/README.md,
+# including the one-time `sudo tailscale set --operator=$USER`.
+# Each key below: plugins/tailscale/README.md#settings
+# [plugins.tailscale]
+# enabled = true
+# The tailscale program: a name on the PATH, or an absolute path (advanced).
+# binary = "tailscale"
+# The tailnet's name for this machine, as `tailscale serve status` shows it. Set it when the
+# browser blocks the page; empty relies on serve keeping Host, which it does today.
+# hostname = ""
+# Tailnet logins trusted as the owner, e.g. "you@example.com"; each gets the keyed page with no
+# key. Every other tailnet visitor gets plain voice, and the key still works. List people, not the
+# machine's own login: a connection from this computer carries it.
+# trusted_logins = []
+
+# Current weather and a short forecast from Open-Meteo (free, no key) for a place you set, or for a
+# city asked about. Each key below: plugins/weather/README.md#settings
+# [plugins.weather]
+# enabled = true
+# The city the weather is for; add the country after a comma when the name is ambiguous.
+# location = ""
+# Exact coordinates in decimal degrees, as text; both or neither, and they win over `location`.
+# latitude = ""
+# longitude = ""
+# metric: degrees Celsius; imperial: degrees Fahrenheit.
+# units = "metric"
+# How many days a "week" forecast covers, today included (1-7).
+# days = 3
+# The most one Open-Meteo request may take, in seconds (1-10).
+# timeout_s = 5.0
