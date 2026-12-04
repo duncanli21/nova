@@ -1,0 +1,10 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "The window loads the Nova server's page from a remote origin. That page uses no Tauri API, so it gets only the core defaults; the remote entry makes the origin explicit.",
+  "windows": ["main"],
+  "remote": {
+    "urls": ["http://127.0.0.1:8180/*"]
+  },
+  "permissions": ["core:default"]
+}

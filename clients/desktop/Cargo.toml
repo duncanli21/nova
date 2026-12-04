@@ -1,0 +1,29 @@
+[package]
+name = "nova-desktop"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+description = "Nova desktop shell: a Tauri window for the Nova voice page, with tray and push-to-talk plumbing"
+license = "Apache-2.0"
+publish = false
+
+# Its own workspace: this crate is not part of any cargo build of the Python tree.
+[workspace]
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-window-state = "2"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+
+# The Linux webview is WebKitGTK; same crate versions tauri itself uses. Other platforms get logged no-ops.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+webkit2gtk = { version = "2.0", features = ["v2_40"] }
+# re-exported by webkit2gtk; named here for the JS value helpers
+javascriptcore-rs = "1.1"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
