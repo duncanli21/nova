@@ -101,6 +101,14 @@
 # Extra 80 ms frames waited so the recogniser can deliver your last word (only when it cannot be
 # "peeked", i.e. asked for words so far). Raise it if the last word goes missing; 0 is earliest.
 # commit_extra_frames = 2
+# Keep a reply's first sound back while the head hears you speaking again (a pause Nova took for
+# the end of your turn); the reply is dropped if your next words show you were not done. Nothing
+# is held when you are quiet. See docs/configuration.md, "turns hold_first_audio".
+# hold_first_audio = true
+# The longest that first sound is kept back, in milliseconds (1 to 5000), then it plays.
+# hold_first_audio_max_ms = 1200
+# How sure the head must be that you are speaking, above 0 up to 1, to hold (and to release).
+# hold_first_audio_tau = 0.8
 
 [audio]
 # "Ducking": the assistant lowers its own volume while you talk over it. This is the volume it
@@ -200,7 +208,8 @@
 # helper_model = "claude-haiku-5-5"
 # Answer the hand-off, for a session with the access key. Off unless set.
 # agent = false
-# Its model (empty: Haiku, then Sonnet), toolsets, seconds per run, and folder (empty: home).
+# Its model (empty: Haiku, then Sonnet), toolsets, seconds per run, and folder (empty: its own
+# folder, plugin_data/hermes/work).
 # agent_model = ""
 # agent_toolsets = "web,file,session_search,memory,skills,todo"
 # agent_budget_s = 300.0

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by the Nova project; see nova_core/CHANGES.md.
 """Make the synthetic test tapes that `speakrail verify` plays: the user's side of five short conversations, spoken by Pocket TTS
 voices, with labels for what the assistant should do and when. They are synthetic on purpose: no real person's recording ships.
 
@@ -15,6 +16,13 @@ not how good it is: the published numbers come from real benchmarks.
     hold         the user pauses mid-sentence from `from` to `to`: no reply may start then
     backchannel  "mm-hmm" at `at` while the assistant talks: it should keep talking
     interrupt    the user cuts in at `at` while the assistant talks: it should stop or turn its voice down
+
+A pause is made inside ONE utterance: the pieces on either side of it are spoken as a single sentence and the silence is cut in
+at the word boundary, so the words before the pause keep a mid-sentence voice (rising, unfinished) instead of the falling end
+of a sentence that two separate utterances would each carry. Pocket TTS returns audio only, no word timings, so the boundary is
+found from the audio: the point is expected where the same share of the speech has been said as the share of the letters, then
+the quietest 30 ms within 0.25 s either side of it is taken (`find_boundary`). A speaker's short gap between two words is
+what it lands in; with no gap it lands in the quietest stretch, which is still the word boundary to within a syllable.
 """
 import json
 import sys
@@ -75,6 +83,43 @@ def speak(url: str, voice: str, text: str) -> np.ndarray:
     return resample_poly(pcm, SR, SR_TTS)
 
 
+SEARCH_S = 0.25                    # how far from the share-of-letters estimate the quietest point is looked for
+QUIET_S = 0.03                     # the length of the stretch whose energy is compared
+
+
+def find_boundary(x: np.ndarray, expected: int, sr: int = SR, search_s: float = SEARCH_S) -> int:
+    """the sample, within `search_s` of `expected`, in the middle of the quietest `QUIET_S` stretch of `x`; a tie goes to the
+    one nearest `expected`"""
+    w = max(1, int(QUIET_S * sr))
+    lo, hi = max(0, expected - int(search_s * sr)), min(len(x), expected + int(search_s * sr))
+    if hi - lo <= w:
+        return min(max(expected, 0), len(x))
+    power = np.convolve(x[lo:hi].astype(np.float64) ** 2, np.ones(w) / w, "valid")      # mean power of each w-sample stretch
+    centre = lo + np.arange(len(power)) + w // 2
+    best = np.flatnonzero(power <= power.min() * 1.0000001 + 1e-9)
+    return int(centre[best[np.argmin(np.abs(centre[best] - expected))]])
+
+
+def splice_pauses(x: np.ndarray, texts: list, pauses: list, sr: int = SR) -> tuple:
+    """`x` is `texts` spoken as one utterance; returns it with `pauses[i]` seconds of silence cut in at the boundary between
+    `texts[i]` and `texts[i + 1]`, and each pause's start in seconds from the start of the result. The boundary is looked for
+    near the point where the share of the letters said so far is the share of the audio (no word timings from the engine)"""
+    weights = [max(1, sum(c.isalnum() for c in t)) for t in texts]
+    total, said, cuts = sum(weights), 0, []
+    for wt in weights[:-1]:
+        said += wt
+        cuts.append(find_boundary(x, int(len(x) * said / total), sr))
+    cuts = sorted(cuts)
+    out, starts, prev, added = [], [], 0, 0
+    for cut, pause in zip(cuts, pauses):
+        out += [x[prev:cut], np.zeros(int(pause * sr), np.float32)]
+        starts.append((cut + added) / sr)
+        added += int(pause * sr)
+        prev = cut
+    out.append(x[prev:])
+    return np.concatenate(out).astype(np.float32), starts
+
+
 def build(url: str, name: str, voice: str, turns: list) -> None:
     rng = np.random.default_rng(len(name))
     parts, t, labels, speech = [np.zeros(int(LEAD_S * SR), np.float32)], LEAD_S, [], []
@@ -86,12 +131,15 @@ def build(url: str, name: str, voice: str, turns: list) -> None:
     for turn in turns:
         say = turn["say"] if isinstance(turn["say"], list) else [turn["say"]]
         kind, start = turn.get("kind", "turn"), t
-        for piece in say:
-            if isinstance(piece, (int, float)):
-                labels.append({"kind": "hold", "from": round(t, 2), "to": round(t + piece, 2)})
-                add(np.zeros(int(piece * SR)))
-            else:
-                add(speak(url, voice, piece))
+        texts = [p for p in say if isinstance(p, str)]
+        pauses = [p for p in say if not isinstance(p, str)]
+        if pauses:                                     # one utterance, the silence cut in at the word boundary
+            x, starts = splice_pauses(speak(url, voice, " ".join(texts)), texts, pauses)
+            for at, pause in zip(starts, pauses):
+                labels.append({"kind": "hold", "from": round(t + at, 2), "to": round(t + at + pause, 2)})
+            add(x)
+        else:
+            add(speak(url, voice, texts[0]))
         end = t
         speech.append([round(start, 2), round(end, 2), " ".join(p for p in say if isinstance(p, str))])
         if kind in ("backchannel", "interrupt"):

@@ -4,6 +4,21 @@ All notable changes to Nova are recorded here. The format follows [Keep a
 Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [semantic
 versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- The `hermes` agent's folder (`agent_cwd`), when empty, is now a folder of its own,
+  `<home>/plugin_data/hermes/work`, instead of your home folder, as `claude_code` already does. A
+  folder you set is still used as written.
+
+### Fixed
+
+- A pause in the middle of a sentence no longer lets Nova start answering the half-said sentence:
+  when you resume as the reply's first sound is ready, Nova keeps that sound back (up to 1.2 s) and
+  drops the reply if your next words show you were not done. `[turns] hold_first_audio`,
+  `hold_first_audio_max_ms` and `hold_first_audio_tau` control it.
+
 ## [0.1.0] - 2026-12-02
 
 The first release. Nova is a full-duplex voice assistant that runs on your own hardware, built on

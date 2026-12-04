@@ -27,7 +27,8 @@ agent_toolsets = "web,file,session_search,memory,skills,todo"
 # may take twice this, and it is stopped 30 s after that. Outside that range the hand-off stays
 # off, the helper stays on, and the log names the setting and its range.
 agent_budget_s = 300.0
-# The folder a hand-off works in. Empty means the home folder.
+# The folder a hand-off works in. Empty means a folder of its own, plugin_data/hermes/work in
+# Nova's home (made when first needed), not your home folder.
 agent_cwd = ""
 # With agent = true, the plugin also runs code jobs that another plugin starts (self-improvement):
 # a Hermes session of kind improve in the job's folder, with the job's prompt only, no escalation

@@ -43,6 +43,11 @@ def test_every_turn_setting_keeps_todays_value():
     assert (c.spec, c.spec_tau) == (True, 0.5)
     assert (c.early_tau, c.early_retest) == (0.99, True)
     assert c.commit_extra_frames == 2
+    assert (c.hold_first_audio, c.hold_first_audio_max_ms, c.hold_first_audio_tau) == (
+        True,
+        1200,
+        0.8,
+    )
 
 
 def test_the_turn_settings_come_from_the_turns_table(tmp_path):
@@ -58,6 +63,15 @@ def test_the_turn_settings_come_from_the_turns_table(tmp_path):
         "early_tau": 0.95,
         "early_retest": False,
         "commit_extra_frames": 0,
+    }
+    assert load_toml(
+        tmp_path,
+        "[turns]\nhold_first_audio = false\n"
+        "hold_first_audio_max_ms = 900\nhold_first_audio_tau = 0.85\n",
+    ) == {
+        "hold_first_audio": False,
+        "hold_first_audio_max_ms": 900,
+        "hold_first_audio_tau": 0.85,
     }
 
 
@@ -76,6 +90,10 @@ def test_a_wrong_type_is_refused_with_its_section_and_key(tmp_path):
         ("spec_tau", 1.1),
         ("early_tau", 2.0),
         ("commit_extra_frames", -1),
+        ("hold_first_audio_max_ms", 0),
+        ("hold_first_audio_max_ms", 5001),
+        ("hold_first_audio_tau", 0),
+        ("hold_first_audio_tau", 1.2),
     ],
 )
 def test_a_value_out_of_range_stops_nova(tmp_path, key, value):
@@ -92,10 +110,31 @@ def test_the_environment_sets_each_turn_setting(tmp_path):
         "EARLY_TAU": "0.95",
         "EARLY_RETEST": "0",
         "COMMIT_EXTRA_FRAMES": "0",
+        "HOLD_FIRST_AUDIO": "0",
+        "HOLD_FIRST_AUDIO_MAX_MS": "800",
+        "HOLD_FIRST_AUDIO_TAU": "0.9",
     }
     c = config.load(env=env)
     assert (c.silence_ms, c.turn_tau, c.spec_tau, c.early_tau) == (650, 0.8, 0.7, 0.95)
     assert (c.early_retest, c.commit_extra_frames) == (False, 0)
+    assert (c.hold_first_audio, c.hold_first_audio_max_ms, c.hold_first_audio_tau) == (
+        False,
+        800,
+        0.9,
+    )
+
+
+def test_the_session_takes_the_hold_settings_from_the_config(cfg, monkeypatch):
+    from speakrail.harness import server
+
+    _args(monkeypatch)
+    cfg(hold_first_audio=False, hold_first_audio_max_ms=800, hold_first_audio_tau=0.9)
+    m = server.micro_cfg({}, SimpleNamespace(silence_ms=1000))
+    assert (m.hold_first_audio, m.hold_first_audio_max_ms, m.hold_first_audio_tau) == (
+        False,
+        800,
+        0.9,
+    )
 
 
 def _args(monkeypatch):

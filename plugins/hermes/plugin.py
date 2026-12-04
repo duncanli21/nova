@@ -91,10 +91,17 @@ def agent(ctx):
             profile=profiles(ctx, CODE_KIND),
             stop_helper=code_stop,
         )
+    cwd = config["agent_cwd"]
+    if not cwd:
+        # a folder of its own under the plugin's data folder, made when first needed: an unset
+        # `agent_cwd` must not put an unattended agent in the user's whole home folder
+        work = ctx.data_dir / "work"
+        work.mkdir(mode=0o700, parents=True, exist_ok=True)
+        cwd = str(work)
     return HermesTasks(
         command,
         log_dir=str(ctx.data_dir),
-        cwd=config["agent_cwd"] or "~",
+        cwd=cwd,
         timeout_s=budget,
         model=config["agent_model"],
         toolsets=config["agent_toolsets"],

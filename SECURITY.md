@@ -88,8 +88,9 @@ The page keeps the key on the device when "Remember on this device" is ticked, a
 from that device is then trusted. Nova cannot tell who is speaking: anyone in earshot of that
 device, or audio from a television or a video, can ask it to start an agent. `claude_code` defaults
 to `permission_mode = "auto"` and runs in a folder of its own under Nova's home
-(`<home>/plugin_data/claude_code/work`), but it can read and write wherever your account can, and
-the `hermes` agent's folder (`agent_cwd`) is your home folder unless you set it. `self_improve`'s
+(`<home>/plugin_data/claude_code/work`), and so does the `hermes` agent (`agent_cwd`, empty:
+`<home>/plugin_data/hermes/work`), but both can read and write wherever your account can, and a
+folder you set them to is theirs to change. `self_improve`'s
 coding agent has a terminal and your git credentials; a spoken "yes" installs what it wrote ("It
 never pushes to a remote" in that plugin's README is about the supervisor script, not the agent).
 

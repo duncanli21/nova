@@ -1,39 +1,39 @@
 {
  "tape": "pauses",
  "voice": "george",
- "seconds": 30.03,
+ "seconds": 29.61,
  "speech": [
   [
    1.5,
-   2.51,
+   2.49,
    "Hey, quick question."
   ],
   [
-   7.51,
-   10.52,
+   7.49,
+   10.33,
    "How many kilometers is twenty-six miles?"
   ],
   [
-   18.52,
-   22.03,
+   18.33,
+   21.61,
    "And what is a hundred degrees Fahrenheit in Celsius?"
   ]
  ],
  "labels": [
   {
    "kind": "reply",
-   "at": 2.51,
+   "at": 2.49,
    "text": "Hey, quick question.",
    "within": 4.0
   },
   {
    "kind": "hold",
-   "from": 8.68,
-   "to": 9.48
+   "from": 8.52,
+   "to": 9.32
   },
   {
    "kind": "reply",
-   "at": 10.52,
+   "at": 10.33,
    "text": "How many kilometers is twenty-six miles?",
    "within": 5.0,
    "contains_any": [
@@ -45,12 +45,12 @@
   },
   {
    "kind": "hold",
-   "from": 19.23,
-   "to": 20.03
+   "from": 18.94,
+   "to": 19.74
   },
   {
    "kind": "reply",
-   "at": 22.03,
+   "at": 21.61,
    "text": "And what is a hundred degrees Fahrenheit in Celsius?",
    "within": 5.0,
    "contains_any": [

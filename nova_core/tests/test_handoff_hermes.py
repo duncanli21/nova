@@ -630,16 +630,19 @@ def budget_runs_out(monkeypatch, fake) -> AsyncioSpy:
     return spy
 
 
-@pytest.mark.parametrize("entry,cwd,budget", [({}, "~", 300.0), ({"agent_cwd": "~/work", "agent_budget_s": 7.0},
+@pytest.mark.parametrize("entry,cwd,budget", [({}, "WORK", 300.0), ({"agent_cwd": "~/work", "agent_budget_s": 7.0},
                                                                    "~/work", 7.0)], ids=["defaults", "settings"])
 def test_the_agent_takes_its_folder_working_directory_and_budget_from_its_settings(env, hermes, entry, cwd, budget):
-    """the plugin's data folder for its log, agent_cwd with ~ expanded (empty: the home folder), agent_budget_s for
+    """the plugin's data folder for its log, agent_cwd with ~ expanded (empty: a folder of its own under the data folder, made on demand), agent_budget_s for
     each run and twice that as the slot's limit (one escalation)"""
     hermes(run(stdout=hermes_stream("unused")))      # a program for the plugin to find: CI has no real one
     built = load_agent(env, **{"agent_cwd": "", **entry})
     agent = plugins.current().built_slots["agent"]
     assert (built.log_dir, built.cwd, built.timeout_s, built.budget, agent.limit_s) == (
-        str(env / "data" / "hermes"), os.path.expanduser(cwd), budget, budget, 2 * budget)
+        str(env / "data" / "hermes"),
+        str(env / "data" / "hermes" / "work") if cwd == "WORK" else os.path.expanduser(cwd), budget, budget, 2 * budget)
+    if cwd == "WORK":
+        assert os.path.isdir(built.cwd) and built.cwd != os.path.expanduser("~")
 
 
 @pytest.mark.parametrize("budget", [None, 1000.0], ids=["default-300", "setting"])
@@ -878,7 +881,7 @@ def test_a_running_task_in_task_status_the_drawer_and_live_status_then_cancelled
 def test_only_the_access_key_gives_a_session_the_hermes_handoff(hermes, env, monkeypatch):
     """server.micro_cfg with the plugin's agent on: only the right ?ck= gives claude_code, run by HermesTasks; the old
     --claude and --claude-cwd are accepted and no longer read (the start-up notice names them), so Hermes works in the
-    folder agent_cwd names (here the home folder)"""
+    folder agent_cwd names (here empty: its own folder)"""
     from speakrail.harness import server
     hermes(run(stdout=hermes_stream("Done.")))
     load_agent(env, agent_cwd="")
@@ -898,7 +901,7 @@ def test_only_the_access_key_gives_a_session_the_hermes_handoff(hermes, env, mon
             await lv.s.close()
 
     made = [asyncio.run(go(micro(q))) for q in ({}, {"ck": "wrong"}, {"ck": "right-key"})]
-    assert made == [(None, None, False)] * 2 + [("HermesTasks", os.path.expanduser("~"), True)]
+    assert made == [(None, None, False)] * 2 + [("HermesTasks", str(env / "data" / "hermes" / "work"), True)]
 
 
 def test_the_session_sends_the_last_30_lines_of_the_conversation(hermes, env):

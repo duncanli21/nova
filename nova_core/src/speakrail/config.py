@@ -70,6 +70,9 @@ class Config:
     early_tau: float = 0.99          # a held reply goes out early when the fork's speak probability is at least this
     early_retest: bool = True        # ... and the head still has no speech (P(fire) >= spec_tau) when the fork decides;
                                      # false releases it on the fork's decision alone (the head is not re-tested)
+    hold_first_audio: bool = True    # a reply's first audio waits while the head hears the user speaking again (bounded)
+    hold_first_audio_max_ms: int = 1200   # ... at most this long, then it plays
+    hold_first_audio_tau: float = 0.8     # ... "hears the user" = P(speaking) at or above this
     commit_extra_frames: int = 2     # without a peek, frames waited past the recogniser's delay so the last word's text arrives
     peek: bool = True                # needs an ASR that can peek
     peek_frames: int = 0             # 0 = delay/80 + 2, which is 8
@@ -186,6 +189,8 @@ ENV = {
     "silence_ms": ("SILENCE_MS", int), "turn_tau": ("TURN_TAU", float), "spec": ("SPEC", _on_if_1),
     "spec_tau": ("SPEC_TAU", float), "early_tau": ("EARLY_TAU", float), "early_retest": ("EARLY_RETEST", _off_if_falsy),
     "commit_extra_frames": ("COMMIT_EXTRA_FRAMES", int),
+    "hold_first_audio": ("HOLD_FIRST_AUDIO", _off_if_falsy), "hold_first_audio_max_ms": ("HOLD_FIRST_AUDIO_MAX_MS", int),
+    "hold_first_audio_tau": ("HOLD_FIRST_AUDIO_TAU", float),
     "peek": ("PEEK", _off_if_0), "ant4": ("ANT4", str), "ant4_age_s": ("ANT4_AGE_S", float), "ant4_confirm_skip": ("ANT4_CONFIRM_SKIP", _on_if_1),
     "notes": ("NOTES", _on_if_1), "interject": ("INTERJECT", _off_if_0),
     "update_check": ("SPEAKRAIL_UPDATE_CHECK", _off_if_0),
@@ -389,6 +394,10 @@ def _checked_turns(values: dict) -> None:
         raise ValueError("turns.early_tau must be between 0 and 1")
     if "commit_extra_frames" in values and values["commit_extra_frames"] < 0:
         raise ValueError("turns.commit_extra_frames must be 0 or more")
+    if "hold_first_audio_max_ms" in values and not 1 <= values["hold_first_audio_max_ms"] <= 5000:
+        raise ValueError("turns.hold_first_audio_max_ms must be between 1 and 5000")
+    if "hold_first_audio_tau" in values and not 0 < values["hold_first_audio_tau"] <= 1:
+        raise ValueError("turns.hold_first_audio_tau must be greater than 0 and at most 1")
 
 
 def _checked_voice_design(values: dict) -> None:

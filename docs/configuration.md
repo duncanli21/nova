@@ -78,6 +78,7 @@ plugin's README (the [Plugins](#plugins) table links each one).
 | --- | --- | --- |
 | Nova cuts me off mid-sentence | [`turn_tau`](#turns-turn_tau--turn_tau), [`silence_ms`](#turns-silence_ms--silence_ms), [`early_tau`](#turns-early_tau--early_tau) | raise `turn_tau` first (try 0.95); then `silence_ms` (try 1300); then `early_tau`; keep `early_retest = true` |
 | Slow to answer after I stop talking | [`silence_ms`](#turns-silence_ms--silence_ms), [`spec_tau`](#turns-spec_tau--spec_tau), [`early_tau`](#turns-early_tau--early_tau), [`early_retest`](#turns-early_retest--early_retest) | lower `silence_ms` first (try 700); then `spec_tau`, `early_tau`; `early_retest = false` answers about 145 ms sooner |
+| Nova starts answering when I pause mid-sentence, then stops | [`hold_first_audio`](#turns-hold_first_audio--hold_first_audio), [`hold_first_audio_max_ms`](#turns-hold_first_audio_max_ms--hold_first_audio_max_ms), [`silence_ms`](#turns-silence_ms--silence_ms) | keep `hold_first_audio = true`; raise `hold_first_audio_max_ms` (try 1500); or raise `silence_ms` |
 | Doesn't hear the wake word | [`word`](#wake-word--speakrail_wake), [`variants`](#wake-variants--speakrail_wake_variants), [`gap_ms`](#wake-gap_ms--speakrail_wake_gap_ms), [`in_phrase`](#wake-in_phrase--speakrail_wake_in_phrase) | use one plain word as the name; add the misspellings the log shows to `variants`; lower `gap_ms`; `in_phrase = true` |
 | Wakes by accident | [`variants`](#wake-variants--speakrail_wake_variants), [`gap_ms`](#wake-gap_ms--speakrail_wake_gap_ms), [`in_phrase`](#wake-in_phrase--speakrail_wake_in_phrase) | remove variants; raise `gap_ms`; `in_phrase = false` |
 | Nova's voice dips while I talk (ducking) | [`duck_gain`](#audio-duck_gain--speakrail_duck_gain), [`duck_frames`](#audio-duck_frames--speakrail_duck_frames), [`duck_word_s`](#audio-duck_word_s--speakrail_duck_word_s) | raise `duck_gain` (1.0 means no dip); raise `duck_frames`; lower `duck_word_s` (try 0.5); if Nova hears itself, see [`echo_window_s`](#audio-echo_window_s--speakrail_echo_window_s) |
@@ -354,6 +355,77 @@ turns); keep it true if Nova sometimes speaks into a pause.
 ```toml
 [turns]
 early_retest = false
+```
+
+### turns hold_first_audio — `HOLD_FIRST_AUDIO`
+
+**Where to set it:** `[turns] hold_first_audio` in `nova.toml`, or `HOLD_FIRST_AUDIO`. The
+environment variable wins over the file.
+
+**What it does:** when Nova has a reply ready but you have just started talking again (a pause that
+Nova took for the end of your turn), it keeps the first sound of that reply back instead of playing
+it over you. If your next words show you were not done, the reply is thrown away and you never hear
+it; if you stop, or `hold_first_audio_max_ms` runs out, the reply plays. Only the first sound of a
+reply is held: once Nova is talking, how it reacts to you cutting in is unchanged. When you are quiet
+at that moment nothing is held and nothing is delayed.
+
+**Default and values:** `true`. `0`, `false`, `no` and `off` turn it off.
+
+**When to change it:** turn it off if replies start late after you have made a noise or a sound
+that was not speech (a cough, a chair); leave it on if Nova sometimes starts answering a half-said
+question and has to stop after a second.
+
+**Trade-off:** off means Nova may start to speak over you and be cut back by the undo, so you hear a
+second or so of a wrong answer; on can delay a reply by up to `hold_first_audio_max_ms` when the
+head mistakes a noise for you.
+
+```toml
+[turns]
+hold_first_audio = false
+```
+
+### turns hold_first_audio_max_ms — `HOLD_FIRST_AUDIO_MAX_MS`
+
+**Where to set it:** `[turns] hold_first_audio_max_ms` in `nova.toml`, or `HOLD_FIRST_AUDIO_MAX_MS`.
+
+**What it does:** the longest Nova keeps the first sound of a reply back (see
+[`hold_first_audio`](#turns-hold_first_audio--hold_first_audio)); after that it plays even if you
+are still talking. The recogniser delivers your words about 0.7 to 1.3 seconds after you say them,
+and only a word can cancel the reply, so a cap shorter than that lets the reply out before it can be
+cancelled.
+
+**Default and values:** `1200` milliseconds. An integer from 1 to 5000.
+
+**When to change it:** raise it if Nova still starts to answer a question you went on to finish;
+lower it if replies feel slow after a noise.
+
+**Trade-off:** a longer cap protects more of your resumed sentences and delays the reply more when
+the head heard something that was not you; a shorter one is quicker and lets more wrong replies out.
+
+```toml
+[turns]
+hold_first_audio_max_ms = 1500
+```
+
+### turns hold_first_audio_tau — `HOLD_FIRST_AUDIO_TAU`
+
+**Where to set it:** `[turns] hold_first_audio_tau` in `nova.toml`, or `HOLD_FIRST_AUDIO_TAU`.
+
+**What it does:** how sure the small model that guesses whether you are talking must be (0 to 1)
+that you are talking, for Nova to hold the first sound of a reply back. The same bar decides when
+you have stopped: two 80 ms checks in a row below it release the reply.
+
+**Default and values:** `0.8`. Above 0 and at most 1.
+
+**When to change it:** raise it if Nova holds replies back for no reason (room noise); lower it if
+it still starts talking when you resume quietly.
+
+**Trade-off:** lower holds on softer sounds and holds more often by mistake; higher misses a
+quietly resumed sentence.
+
+```toml
+[turns]
+hold_first_audio_tau = 0.9
 ```
 
 ### turns commit_extra_frames — `COMMIT_EXTRA_FRAMES`

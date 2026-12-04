@@ -80,6 +80,9 @@ SECTIONS: dict[str, dict[str, str]] = {
         "early_tau": "early_tau",
         "early_retest": "early_retest",
         "commit_extra_frames": "commit_extra_frames",
+        "hold_first_audio": "hold_first_audio",
+        "hold_first_audio_max_ms": "hold_first_audio_max_ms",
+        "hold_first_audio_tau": "hold_first_audio_tau",
     },
     "tts": {
         "default_voices": "default_voices",

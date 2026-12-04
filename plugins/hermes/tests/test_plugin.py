@@ -448,3 +448,20 @@ def test_owner_asker_logs_the_text_as_before(fake_hermes, body, consts, tmp_path
         ("result", {"task_id": "c1", "answer": "Done."}),
         ("elapsed_s", rec["elapsed_s"]),
     ]
+
+
+def test_an_empty_agent_cwd_is_a_folder_of_its_own_under_the_data_folder(
+    fake_hermes, body, consts, tmp_path
+):
+    """empty: `<data>/work`, made when the agent is built and never the home folder; a path set
+    is used as written"""
+    command = str(fake_hermes(body.answers("x")))
+    cwds = {}
+    for name, extra in (("empty", {}), ("set", {"agent_cwd": str(tmp_path / "mine")})):
+        config = {"command": command, "agent": True, **extra}
+        plugin = load_plugin(consts.FOLDER, config=config, data_dir=tmp_path / "data")
+        ctx = FakeContext.for_plugin(consts.FOLDER, config=config, data_dir=tmp_path / "data")
+        cwds[name] = plugin.providers["agent"](ctx).cwd
+    assert cwds["empty"] == str(tmp_path / "data" / "work") != os.path.expanduser("~")
+    assert os.path.isdir(cwds["empty"])
+    assert cwds["set"] == str(tmp_path / "mine")

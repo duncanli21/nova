@@ -144,6 +144,9 @@ class MicroCfg:
                                      # 500 ms+ with its reply ready. "shadow" only logs when it would have gone; "off"
     early_tau: float = 0.99
     early_retest: bool = True        # ... the P(fire) >= spec_tau test above: false releases on the fork's decision alone
+    hold_first_audio: bool = True    # Nova: a reply's first audio is held while the head hears the user speaking again
+    hold_first_audio_max_ms: int = 1200   # ... for at most this long (then it plays)
+    hold_first_audio_tau: float = 0.8     # ... the head's P(speaking) at or above this is "hears the user"
     bc_close_s: float = 1.5
     user_bc_tau: float = 0.95
     search: bool = True              # declare the lead tool, a plugin's web search (Nova: core has none of its own)
@@ -195,6 +198,9 @@ class Reply:
         self.voice: str | None = None       # Nova: the voice id of all its segments, fixed the first time the reply needs one (its first segment, or earlier), so a pick never changes it midway
         self.filters: plugins.ReplyFilters | None = None   # Nova: the plugins' reply filters, made with its first text
         self.delivery: tuple[str, float] | None = None     # Nova: (instruction, cfg_scale) a filter chose for all its segments
+        self.fa_state: str | None = None    # Nova: the first audio: None (none yet), "holding", "sent" or "dropped"
+        self.fa_pcm: list[bytes] = []       # ... what is held back while "holding"
+        self.fa_t0 = 0.0; self.fa_quiet = 0; self.fa_handle = None
         self.kept = ""                      # Nova: text a filter removed that the model's context keeps at the head of the reply
 
     def first_sentence_words(self) -> int | None:
@@ -1058,7 +1064,8 @@ class MicroSession(Session):
                 and self.rule_open and self.turn is not None and bool(self.turn.words))
 
     def _on_head(self, ev, t, offset_ms):
-        p = ev["p"]; self.head_p = p
+        p = ev["p"]; self.head_p = p; self.head_t = t
+        self._first_audio_head(p, t)
         self.head_hits_hi = self.head_hits_hi + 1 if p[0] >= self.m.duck_tau else 0
         frame_ms = ev["t"] + offset_ms
         self.head_frame_ms = frame_ms
@@ -1413,7 +1420,7 @@ class MicroSession(Session):
             R.held = False
             if R.gen_done: self._hist_reply(R)
             if R.held_deltas: self.send({"type": "reply_delta", "turn": R.turn.id, "text": "".join(R.held_deltas)})
-            for pcm in R.held_pcm: self._send_pcm(R.utt, pcm)
+            for pcm in R.held_pcm: self._reply_pcm(R, pcm)
             R.held_deltas, R.held_pcm = [], []
             if R.gen_done: self._maybe_finished(R)
         self._line(f"    ASSISTANT {R.kind} starts (utt {R.utt})")
@@ -1985,7 +1992,68 @@ class MicroSession(Session):
         self._filler_reply_audio()
         if R.held:
             R.held_pcm.append(pcm); return
-        self._send_pcm(seg.utt, pcm)
+        self._reply_pcm(R, pcm)
+
+    # Nova: hold the reply's first audio while the head hears the user speak again. A pause the endpoint rule took for
+    # the end of the turn commits a reply; if the user resumes before its first PCM goes out, that audio would play
+    # over them for as long as the recogniser takes to deliver a word and undo it (1.2 s of wrong audio in a logged
+    # run). Only the first audio is held; once audio has played, barge-in and ducking are unchanged.
+    FA_QUIET_FRAMES = 2              # head frames below the threshold, in a row, that end the user's speech
+    FA_HEAD_AGE_S = 0.4              # a head frame older than this says nothing about now
+
+    def _head_hears_user(self, t: float) -> bool:
+        p = self.head_p
+        return (p is not None and t - getattr(self, "head_t", -1e9) <= self.FA_HEAD_AGE_S
+                and p[0] >= self.m.hold_first_audio_tau)
+
+    def _reply_pcm(self, R: Reply, pcm: bytes):
+        """the reply's PCM to the client: its first audio waits while the head hears the user (_first_audio_hold)"""
+        if R.fa_state == "holding":
+            R.fa_pcm.append(pcm); return
+        if R.fa_state is None:
+            R.fa_state = "sent"
+            if (self.m.hold_first_audio and R.kind == "speak" and not R.cut and self._head_hears_user(time.monotonic())):
+                R.fa_state = "holding"; R.fa_pcm = [pcm]; R.fa_t0 = time.monotonic(); R.fa_quiet = 0
+                R.fa_handle = asyncio.get_running_loop().call_later(
+                    self.m.hold_first_audio_max_ms / 1000, self._first_audio_end, R, "cap")
+                self._first_audio_note(R, "start", 0.0)
+                return
+        if R.fa_state == "sent":
+            self._send_pcm(R.utt, pcm)
+
+    def _first_audio_head(self, p, t: float):
+        """a head frame: the held first audio is released after FA_QUIET_FRAMES frames without the user's speech"""
+        R = self.R
+        if R is None or R.fa_state != "holding":
+            return
+        R.fa_quiet = 0 if p[0] >= self.m.hold_first_audio_tau else R.fa_quiet + 1
+        if R.fa_quiet >= self.FA_QUIET_FRAMES:
+            self._first_audio_end(R, "user stopped")
+
+    def _first_audio_end(self, R: Reply, how: str):
+        """the hold ends: how = \"user stopped\" / \"cap\" (the audio plays) or \"undone\" / \"stopped\" (it is dropped)"""
+        if R.fa_state != "holding":
+            return
+        if R.fa_handle is not None:
+            R.fa_handle.cancel(); R.fa_handle = None
+        pcm, R.fa_pcm = R.fa_pcm, []
+        play = how in ("user stopped", "cap") and not R.cut and not self.closed
+        R.fa_state = "sent" if play else "dropped"
+        for chunk in pcm if play else ():
+            self._send_pcm(R.utt, chunk)
+        self._first_audio_note(R, how, (time.monotonic() - R.fa_t0) * 1000)
+
+    def _first_audio_note(self, R: Reply, how: str, ms: float):
+        """the timeline line, the `hold_audio` event and the counter for a hold's start and its end"""
+        if how == "start":
+            key = "first_audio_holds"
+            self._line("    (reply audio held: the head hears the user speaking again)")
+        else:
+            key = "first_audio_" + {"user stopped": "released", "cap": "capped"}.get(how, "dropped")
+            self._line(f"    (reply audio hold ended after {ms:.0f} ms: {how})")
+        self.counters[key] = self.counters.get(key, 0) + 1
+        self.send({"type": "hold_audio", "turn": R.turn.id, "utt": R.utt, "state": "start" if how == "start" else "end",
+                   "how": None if how == "start" else how, "ms": round(ms), "t": self._rel()})
 
     def on_tts_done(self, seg):
         self._log({"type": "tts_seg", "utt": seg.utt, "seg": seg.seg, "text": seg.text, "samples": seg.samples})
@@ -2077,6 +2145,7 @@ class MicroSession(Session):
 
     def _stop_reply(self, R: Reply, reason: str):
         R.cut = True; R.t_stop = time.monotonic()
+        self._first_audio_end(R, "undone" if reason.startswith("undo") else "stopped")
         self._filler_cancel(); self._filler_clear()
         self._kill_reply_gen(R)
         if self.tape: self.tape.stop(R.utt, time.monotonic())

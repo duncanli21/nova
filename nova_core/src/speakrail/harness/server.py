@@ -89,6 +89,8 @@ def micro_cfg(q, cfg, request=None):
     return MicroCfg(url=ARGS.mt_url, lora=CFG.llm_lora,
                     tau=CFG.turn_tau, k=CFG.turn_k, bias=CFG.decision_biases,
                     early_tau=CFG.early_tau, early_retest=CFG.early_retest,
+                    hold_first_audio=CFG.hold_first_audio, hold_first_audio_max_ms=CFG.hold_first_audio_max_ms,
+                    hold_first_audio_tau=CFG.hold_first_audio_tau,
                     reply_temp=CFG.reply_temp, reply_top_p=CFG.reply_top_p, reply_top_k=CFG.reply_top_k,
                     think_model=CFG.llm_base_model, undo_words=ARGS.undo_words, tool_hold_ms=CFG.tool_hold_ms,
                     persona=CFG.persona if CFG.persona != ARGS.persona_default else ARGS.persona,   # amd-port: settings drawer: the saved pick

@@ -35,7 +35,7 @@ def test_defaults_match_the_old_code():
                     home=str(Path.home() / ".nova"), models_dir="", engines_path="", tokenizer_dir=str(ROOT / "models/speakrail-gemma/tokenizer"), phrase_cache_dir=str(ROOT / "run/phrase_cache"), sessions_dir="",
                     ui_host="127.0.0.1", ui_port=8080, allowed_hosts="", require_key=True, idle_offload_min=-1.0, host_url="", no_color=False, assistant_name="Nova", persona="nova", voice="", home_city="London", home_timezone="Europe/London",
                     silence_ms=1000, turn_tau=0.9, turn_k=3, spec=True, spec_tau=0.5, early_tau=0.99, early_retest=True,
-                    commit_extra_frames=2, peek=True, peek_frames=0, ant4="", ant4_age_s=0.5, ant4_confirm_skip=True,
+                    commit_extra_frames=2, hold_first_audio=True, hold_first_audio_max_ms=1200, hold_first_audio_tau=0.8, peek=True, peek_frames=0, ant4="", ant4_age_s=0.5, ant4_confirm_skip=True,
                     decision_bias="", reply_temp=0.0, reply_top_p=1.0, reply_top_k=0,
                     notes=True, interject=True, tool_hold_ms=300, update_check=True)
     expected.update(AMD_DEFAULTS)
