@@ -34,6 +34,7 @@ function lockSettings(lock) { for (const id of SETTINGS) if (id !== "showlog") $
 // ---------------------------------------------------------------- blob
 const canvas = $("blob"), ctx = canvas.getContext("2d");
 const lvl = { mic: 0, micTarget: 0, head: 0, bot: 0, botTarget: 0 };   // 0..1, smoothed in the draw loop
+const MIC_FLOOR = 0.05;   // a mic level under this is room noise or a muted mic: the turn head may not lift the picture
 let botSpeaking = false;
 function resize() {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -48,7 +49,10 @@ function drawBlob(t) {
   // smoothing: fast attack, slow release, so a syllable shows and the shape settles gently
   lvl.mic += (lvl.micTarget - lvl.mic) * (lvl.micTarget > lvl.mic ? 0.35 : 0.06);
   lvl.bot += (lvl.botTarget - lvl.bot) * (lvl.botTarget > lvl.bot ? 0.4 : 0.08);
-  const user = Math.min(1, lvl.mic * 1.6 + lvl.head * 0.4);       // the mic level, lifted by the turn head's P(speaking)
+  // the mic level, lifted by the turn head's P(speaking) only while the mic itself carries sound: on silence or a
+  // muted mic the head can sit at 0.3-0.6 for minutes, which alone would keep the visualizer "listening"
+  const heard = NOVA.mute ? 0 : Math.min(1, lvl.mic / MIC_FLOOR);
+  const user = Math.min(1, lvl.mic * 1.6 + lvl.head * 0.4 * heard);
   const bot = Math.min(1, lvl.bot * 1.8);
   // output level from the playback analyser (drives `bot`)
   if (analyser && botSpeaking) {
