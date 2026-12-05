@@ -23,6 +23,7 @@ class Node {
   appendChild(c) { this._text = null; c.parent = this; this.children.push(c); return c; }
   replaceChildren(...cs) { this._text = null; this.children = []; cs.forEach((c) => this.appendChild(c)); }
   setAttribute(k, v) { this.attrs[k] = String(v); }
+  removeAttribute(k) { delete this.attrs[k]; }
   getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
   addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }
   contains() { return false; }

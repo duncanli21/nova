@@ -98,6 +98,7 @@
     const svg = $("dChart"), NS = "http://www.w3.org/2000/svg", vals = turns.slice(0, 10).reverse();
     svg.replaceChildren();
     const have = vals.filter((t) => t.ms != null);
+    if (have.length) svg.removeAttribute("hidden"); else svg.setAttribute("hidden", "");
     $("dLat").textContent = turns.length && turns[0].ms != null ? turns[0].ms + " ms" : "–";
     if (!have.length) return;
     const top = Math.max(1500, ...have.map((t) => t.ms)), w = 200 / 10;
