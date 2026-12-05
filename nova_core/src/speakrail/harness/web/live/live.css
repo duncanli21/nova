@@ -224,8 +224,8 @@ main{flex:1;position:relative;min-height:0}
 .d-restarting[hidden],.d-backdrop[hidden]{display:none}
 .d-restarting b{font-size:20px}
 /* wide: the page under the header makes room (chat unchanged, just narrower); narrower: the drawer overlays.
-   The header keeps its width, so its buttons and the centred name stay put; the status pills at its right end step left of the drawer. */
-@media (min-width:901px){ .d-backdrop{display:none} body.d-open{padding-right:380px} body.d-open .top{margin-right:-380px} body.d-open .status{margin-right:380px} }
+   The header keeps its width, so its buttons stay put; the status pills at its right end step left of the drawer, and the centred name steps out of their way. */
+@media (min-width:901px){ .d-backdrop{display:none} body.d-open{padding-right:380px} body.d-open .top{margin-right:-380px} body.d-open .status{margin-right:380px} body.d-open .brand{display:none} }
 @media (max-width:700px){
   .drawer{width:100%;border-left:0}
   .d-row{grid-template-columns:96px 1fr 40px}
