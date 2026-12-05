@@ -27,6 +27,8 @@ being cut off. Speech recognition, the language model and the voice all run on y
 control, calendar, web search and memory are plugins.
 
 <!-- screenshot: the voice page, constellation style -->
+<img width="1396" height="789" alt="image" src="https://github.com/user-attachments/assets/2233bf05-4794-4d8e-b20d-edfc777edd8b" />
+
 
 ## Why Nova
 
