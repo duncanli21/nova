@@ -127,7 +127,8 @@ def fake_playerctl(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def plugin():
+def plugin(fake_playerctl):
+    # load_plugin runs the load-time playerctl check, so the fake must be on PATH first.
     for name in [n for n in sys.modules if n == PACKAGE or n.startswith(PACKAGE + ".")]:
         del sys.modules[name]
     return load_plugin(FOLDER)
