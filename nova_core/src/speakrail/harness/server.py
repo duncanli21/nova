@@ -9,7 +9,7 @@
     /ws, /debug/ws   a voice session per websocket; one session at a time, counting the API's
                      binary in  = int16 mono 16 kHz mic audio
                      binary out = 2-byte utterance id, 2 pad bytes, int16 24 kHz PCM
-                     JSON in:  {cmd: play_start, utt, delay_ms} | {cmd: interrupt} | {cmd: reconnect_asr} | {cmd: stop}
+                     JSON in:  {cmd: play_start, utt, delay_ms} | {cmd: interrupt} | {cmd: reconnect_asr} | {cmd: dictate, edge: down|up, cleanup?} | {cmd: stop}
                      JSON out: the session's events (word, endpoint, reply_delta, turn, ...)
 
 `--stub` serves the same UI and protocol with no models at all (stub.py), to try the interface.
@@ -26,8 +26,8 @@ from aiohttp import web, WSMsgType
 from .. import gpu_stats, plugins   # Nova: the plugin registry, the GPU readings
 from ..config import CFG, frontier_key_notice, moved_variables_notice, secret
 from ..config_moves import MOVED_FLAGS, MOVED_SWITCH_SLOTS, MOVED_SWITCHES, OLD_SEARCH_BACKENDS, OLD_SEARXNG, SEARCH_BACKEND_FLAG
-from . import drawer, ingress, persona, phrase_render, voice_choice   # amd-port: settings drawer
-from .access import check_binding, check_key_strength   # Nova
+from . import dictation, drawer, ingress, persona, phrase_render, voice_choice   # amd-port: settings drawer; Nova: dictation
+from .access import check_binding, check_key_strength, desktop_client   # Nova
 from .default_voices import effective_voice
 from .handoffs import FRONTIER_SLOT   # Nova: the slot ask_frontier needs
 from ..gateway.control import Gate, add_routes as add_control_routes
@@ -100,7 +100,8 @@ def micro_cfg(q, cfg, request=None):
                     notes=ARGS.notes, phrase_cache=not ARGS.no_phrase_cache, safety_yield_s=ARGS.safety_yield_s,
                     frontier=frontier_offered(),          # no shell access, so no access key (Nova: or a plugin's)
                     trusted=key_ok,                       # Nova: the agent slot's hand-off needs the access key
-                    adopt_tasks=key_ok)                   # Nova: and so does taking over a closed session's hand-offs
+                    adopt_tasks=key_ok,                   # Nova: and so does taking over a closed session's hand-offs
+                    desktop=desktop_client(request, key_ok))   # Nova: only this computer's own page may type into its windows
 
 
 def frontier_offered() -> bool:
@@ -230,6 +231,7 @@ async def serve_ws(ws, q, send, wtask, request=None, *, guarded: bool = False):
         cfg = session_cfg(q)
         log_dir = os.path.join(ARGS.sessions_dir, f"session-{stamp}") if ARGS.sessions_dir else None
         sess = MicroSession(cfg, HUB, send, log_dir=log_dir, mcfg=micro_cfg(q, cfg, request))
+        dictation.attach(sess, local=sess.m.desktop)           # Nova: hold-to-dictate, when the setting is on
     try:
         await sess.start()
     except Exception as e:
@@ -259,6 +261,8 @@ async def serve_ws(ws, q, send, wtask, request=None, *, guarded: bool = False):
                 elif c == "interrupt":
                     sess.counters["barge_ins"] += 1
                     sess._cancel_reply("interrupt button")
+                elif c == "dictate":                               # Nova: {cmd: dictate, edge: down|up, cleanup?: bool}
+                    await dictation.handle(sess, m.get("edge"), m.get("cleanup"))
                 elif c == "reconnect_asr":
                     try:
                         await sess.reconnect_asr()
@@ -269,6 +273,7 @@ async def serve_ws(ws, q, send, wtask, request=None, *, guarded: bool = False):
             elif msg.type in (WSMsgType.CLOSE, WSMsgType.ERROR):
                 break
     finally:
+        if getattr(sess, "dictation", None) is not None: sess.dictation.close()   # Nova
         drawer.detach(sess)                                   # amd-port: settings drawer
         await sess.close()
         send(None)
@@ -333,6 +338,8 @@ def add_routes(app, *, direct: bool = True):
         add_control_routes(app, GATE, "/live")                # for reverse proxies that mount the UI there
     drawer.add_routes(app); drawer.add_routes(app, "/live")   # amd-port: settings drawer: /api/*, all behind the access key
     add_page_routes(app)
+    if direct:
+        app.router.add_post("/api/dictate", dictation.route)   # Nova: a key binding's edge, local and keyed
     app.router.add_get("/ws", ws_handler)
     app.router.add_get("/live/ws", ws_handler)
     if direct:

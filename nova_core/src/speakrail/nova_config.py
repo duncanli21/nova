@@ -73,6 +73,15 @@ SECTIONS: dict[str, dict[str, str]] = {
         "gap_ms": "wake_gap_ms",
         "in_phrase": "wake_in_phrase",
     },
+    "dictation": {
+        "enabled": "dictation",
+        "settle_ms": "dictation_settle_ms",
+        "max_seconds": "dictation_max_seconds",
+        "typer": "dictation_typer",
+        "cleanup": "dictation_cleanup",
+        "selection_tools": "dictation_selection_tools",
+        "selection_max_chars": "dictation_selection_max_chars",
+    },
     "turns": {
         "silence_ms": "silence_ms",
         "turn_tau": "turn_tau",

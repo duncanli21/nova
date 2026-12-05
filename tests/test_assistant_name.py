@@ -23,6 +23,7 @@ SRC = "nova_core/src/speakrail/"
 ALLOWED = {
     (SRC + "config.py", "Nova"): "the default of the setting itself",
     (SRC + "harness/drawer.py", "X-Nova-Key"): "HTTP header name the page and the drawer agree on",
+    (SRC + "harness/dictation.py", "X-Nova-Key"): "HTTP header name, as the drawer's",
     **{
         ("plugins/self_improve/tests/test_self_improve.py", text): "the text of the nova persona's "
         "file in a test of persona edits (moved from nova_core/tests, which is not scanned)"

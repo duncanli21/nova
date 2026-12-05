@@ -6,11 +6,18 @@ versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Security
+### Added
 
-- The `hermes` agent's folder (`agent_cwd`), when empty, is now a folder of its own,
-  `<home>/plugin_data/hermes/work`, instead of your home folder, as `claude_code` already does. A
-  folder you set is still used as written.
+- **Dictation, off by default.** Hold a key, speak, and cleaned-up text is typed at the cursor of the
+  focused window (`wtype`, or a paste through the clipboard, or a copy). While the key is held Nova
+  does not answer you. The cleanup removes fillers and applies spoken corrections, never adds words,
+  and falls back to your words as heard. Settings: `[dictation] enabled`, `typer`, `cleanup`,
+  `settle_ms` and `max_seconds`. Key bindings call `novactl.sh dictate down|up`; the page has
+  `window.novaDesktop.dictate("down"|"up")` for the desktop app.
+- **Selection actions, off by default.** With `[dictation] selection_tools`, "summarise this",
+  "explain this" and "rewrite this more formally" read the highlighted text, and the model speaks the
+  answer or types the rewrite over the highlight (`read_selection`, `replace_selection`,
+  `paste_text`). `selection_max_chars` caps what is read.
 
 ### Fixed
 
@@ -18,6 +25,15 @@ versioning](https://semver.org/spec/v2.0.0.html).
   when you resume as the reply's first sound is ready, Nova keeps that sound back (up to 1.2 s) and
   drops the reply if your next words show you were not done. `[turns] hold_first_audio`,
   `hold_first_audio_max_ms` and `hold_first_audio_tau` control it.
+
+### Security
+
+- Dictation and the selection tools work only for the page on the computer Nova runs on: a client
+  from the network, a tailnet or behind a proxy is refused with a reason. See
+  [SECURITY.md](SECURITY.md#dictation-and-selection-actions).
+- The `hermes` agent's folder (`agent_cwd`), when empty, is now a folder of its own,
+  `<home>/plugin_data/hermes/work`, instead of your home folder, as `claude_code` already does. A
+  folder you set is still used as written.
 
 ## [0.1.0] - 2026-12-02
 

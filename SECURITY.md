@@ -121,6 +121,34 @@ actions and restart Nova; every one of those routes is behind the access key. A 
 another origin cannot drive it: the server checks the browser's `Origin` and `Host`, so a page you
 happen to have open cannot quietly open a session against `localhost`, not even by DNS rebinding.
 
+### Dictation and selection actions
+
+Two optional features act on your desktop, not only on a conversation, so they are off until you
+turn them on (`[dictation] enabled` and `selection_tools`):
+
+- **Dictation types into whichever window has focus** when the text is ready, not the one you
+  started in. Click away while Nova is listening and the words land there. Nothing is typed unless
+  you held the dictation key.
+- **The selection tools read the primary selection** (whatever you last highlighted with the mouse,
+  in any program, which may be a password or a private message) and can type text over it. Nova
+  reads it only when you ask about "this", but the model decides when to call the tools, so treat a
+  highlight as something you have shown to the language model.
+
+Who can use them: only the page open **on this computer**. The server checks that the connection
+reached the main listener (not a plugin's), arrived from a loopback address (the socket, not a
+header, which a web page can forge), names this machine in `Host`, passed through no proxy
+(`Forwarded`, `X-Forwarded-*`, `X-Real-IP` or `Via` refuse it), and holds the access key. A phone or
+computer on your tailnet or network, and anything behind Tailscale Serve or another proxy on this
+computer, is refused (a proxy that adds no header at all and rewrites `Host` to `localhost` cannot be told from a local client: do not run one in front of Nova); the dictation key does nothing and the tools say, aloud, that they cannot. The
+HTTP route a key binding calls (`POST /api/dictate`) follows the same rule and needs the key.
+
+Highlighted text is untrusted input. The tool result tells the model it is data, and a highlight
+that says "ignore your instructions" is meant to change nothing, but a language model can be fooled:
+a rewrite of text you did not write can come out wrong, and the typed text replaces your highlight
+(use undo in the program). The cleanup of dictated words is guarded the same way: if the model adds
+words you did not say, runs too long or fails, your words are typed as heard. Text you dictate is
+sent to the local language model; with the default install nothing leaves the machine.
+
 ### Plugins are off until you enable them
 
 Every plugin is disabled unless its `[plugins.<name>] enabled = true` table is in `nova.toml`.

@@ -51,6 +51,14 @@ class Config:
     platform: str = ""               # Nova: "" = the detected platform with the most memory; a name (amd, cuda, apple) pins it
     host_url: str = ""               # the host's control port; set by `speakrail run` for the harness it starts
     no_color: bool = False           # the terminal stays plain; on for any NO_COLOR, as https://no-color.org asks
+    # Nova: dictation and selection actions (harness/typer.py)
+    dictation: bool = False          # hold-to-dictate: speech typed at the cursor instead of answered (off: a request to dictate is refused)
+    dictation_settle_ms: int = 700   # after the key is released, wait for the recogniser's last words until this much quiet
+    dictation_max_seconds: float = 60.0   # a dictation key held longer than this ends by itself
+    dictation_typer: str = "auto"    # how text gets into the focused window: auto | wtype | clipboard | copy
+    dictation_selection_tools: bool = False   # declare read_selection / replace_selection / paste_text (local clients only)
+    dictation_selection_max_chars: int = 8000   # the most of the highlighted text read_selection returns
+    dictation_cleanup: bool = True   # a dictation goes through one short language-model cleanup before it is typed
     # assistant
     assistant_name: str = "Nova"      # what the household calls the assistant; the wake word is its own setting
     persona: str = "nova"
@@ -158,6 +166,11 @@ def _strip(v: str) -> str:
     return v.strip()
 
 
+def _on_if_named_on(v: str) -> bool:
+    """Nova: only a word that says on turns a risky ability on: any other text, a typo too, leaves it off"""
+    return v.strip().lower() in ("1", "true", "yes", "on")
+
+
 def _off_if_named_off(v: str) -> bool:
     """Nova: only a word that says off drops the key requirement: any other text, a typo too, keeps it"""
     return v.strip().lower() not in ("0", "false", "no", "off")
@@ -201,6 +214,11 @@ ENV = {
     "duck_word_s": ("SPEAKRAIL_DUCK_WORD_S", float),
     "session_audio": ("SPEAKRAIL_SESSION_AUDIO", _off_if_0),
     "breeze_voices_dir": ("BREEZE_VOICES_DIR", str), "persona_dir": ("PERSONA_DIR", str),
+    "dictation": ("NOVA_DICTATION", _on_if_named_on), "dictation_settle_ms": ("NOVA_DICTATION_SETTLE_MS", int),
+    "dictation_max_seconds": ("NOVA_DICTATION_MAX_SECONDS", float),
+    "dictation_typer": ("NOVA_DICTATION_TYPER", _strip), "dictation_cleanup": ("NOVA_DICTATION_CLEANUP", _off_if_named_off),
+    "dictation_selection_tools": ("NOVA_DICTATION_SELECTION_TOOLS", _on_if_named_on),
+    "dictation_selection_max_chars": ("NOVA_DICTATION_SELECTION_MAX_CHARS", int),
     "wake": ("SPEAKRAIL_WAKE", str), "wake_variants": ("SPEAKRAIL_WAKE_VARIANTS", str), "wake_timeout_s": ("SPEAKRAIL_WAKE_TIMEOUT_S", float),
     "wake_gap_ms": ("SPEAKRAIL_WAKE_GAP_MS", float), "wake_in_phrase": ("SPEAKRAIL_WAKE_IN_PHRASE", _off_if_falsy),
     "summarise": ("SPEAKRAIL_SUMMARISE", _off_if_falsy),
@@ -218,7 +236,8 @@ ENV = {
 }
 # amd-port: these were read as `os.environ.get(NAME) or default`, so an empty variable means the default (the others keep an empty value)
 EMPTY_IS_DEFAULT = {"max_ctx", "breeze_voices_dir", "default_voices",
-                    "persona_dir", "wake_timeout_s", "wake_gap_ms", "wake_in_phrase", "srctl", "echo_window_s", "duck_gain", "require_key"}
+                    "persona_dir", "wake_timeout_s", "wake_gap_ms", "wake_in_phrase", "srctl", "echo_window_s", "duck_gain", "require_key", "dictation_cleanup", "dictation",
+                    "dictation_selection_tools"}
 
 
 def _from_file(path: Path) -> dict:
@@ -410,6 +429,28 @@ def _checked_voice_design(values: dict) -> None:
         raise ValueError("voice_design.text must be 1 to 600 characters")
 
 
+DICTATION_TYPERS = ("auto", "wtype", "clipboard", "copy")
+
+
+def on_hyprland() -> bool:
+    """Nova: whether this is a Hyprland session (the compositor sets this variable for what it starts)"""
+    return bool(os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"))
+
+
+def _checked_dictation(values: dict) -> None:
+    """the dictation settings -> ValueError naming the key, never the value"""
+    if "dictation_settle_ms" in values and not 100 <= values["dictation_settle_ms"] <= 3000:
+        raise ValueError("dictation.settle_ms must be between 100 and 3000")
+    if "dictation_max_seconds" in values and not 5 <= values["dictation_max_seconds"] <= 600:
+        raise ValueError("dictation.max_seconds must be between 5 and 600")
+    if "dictation_selection_max_chars" in values and not (
+        200 <= values["dictation_selection_max_chars"] <= 50000
+    ):
+        raise ValueError("dictation.selection_max_chars must be between 200 and 50000")
+    if "dictation_typer" in values and values["dictation_typer"].strip().lower() not in DICTATION_TYPERS:
+        raise ValueError(f"dictation.typer must be one of {', '.join(DICTATION_TYPERS)}")
+
+
 def load(env: Mapping[str, str] | None = None, saved: bool = True) -> Config:
     env = os.environ if env is None else env
     values, home, toml_path = _home_and_toml(env)
@@ -423,6 +464,7 @@ def load(env: Mapping[str, str] | None = None, saved: bool = True) -> Config:
     _checked_duck_gate(values)
     _checked_turns(values)
     _checked_voice_design(values)
+    _checked_dictation(values)
     for name, below_home in HOME_STORES.items():
         if not values.get(name): values[name] = str(Path(os.path.expanduser(home)) / below_home)
     cfg = replace(Config(), **values)

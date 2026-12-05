@@ -48,6 +48,7 @@ rules are in [docs/DESIGN.md](docs/DESIGN.md).
 | Conversation | Interruptions, backchannels and pauses; a reply that starts before your turn is confirmed; listening notes for long or corrected requests |
 | Built-in tools | The time, notes, lists and to-dos, a counter, a stopwatch, unit conversion, a calculator and dice |
 | Wake word and identity | An optional wake word; the assistant's name, persona and voice are settings |
+| Dictation (off by default) | Hold a key, speak, and tidied-up text is typed into the window you are working in; ask about highlighted text and Nova reads, rewrites or explains it ([how](#dictation-and-selection-actions)) |
 | Web page | The voice page in six visual styles, a settings drawer and a `/debug/` page |
 | Plugins | Home Assistant, iCloud calendar, places and transit, web search, long-term memory, timers, hand-offs to agents ([all of them](#plugins)) |
 | Your own app | OpenAI's GPT-Live protocol on a WebSocket, with a one-file example client |
@@ -157,6 +158,7 @@ chmod 600 ~/.nova/secrets.env
 | --- | --- |
 | `[assistant]` | the name, persona, voice, home city, time zone and facts about your home |
 | `[wake]` | the wake word, its spellings and timing |
+| `[dictation]` | hold-to-dictate and the selection tools: both off until you turn them on |
 | `[audio]` | how far the voice ducks while you talk; the echo filter |
 | `[context]` | the largest conversation the model keeps |
 | `[stack]` | the models folder, the page's address and port, the platform |
@@ -165,6 +167,53 @@ chmod 600 ~/.nova/secrets.env
 
 More in [docs/configuration.md](docs/configuration.md). Engine-level environment variables are in
 [nova_core/README.md](nova_core/README.md#configuration).
+
+## Dictation and selection actions
+
+Both are **off by default**, because they type into other programs. They need a Wayland desktop
+(written for Hyprland), the Nova page open and started (the page owns the microphone), and they work
+only for the page on the computer Nova runs on, never for a phone or another computer.
+
+**Dictation.** Hold a key, speak, let go: the words are cleaned up (no "um", your spoken
+corrections applied, punctuation added, nothing added that you did not say) and typed at the cursor
+of the focused window. While the key is held Nova does not answer you.
+
+**Selection actions.** Highlight some text with the mouse and say "summarise this", "explain this" or
+"rewrite this more formally". Nova reads the highlight and speaks the answer, or types the rewrite
+over the highlight.
+
+Install `wtype` for the best results (`pacman -S wtype`): it types straight into any window. Without
+it Nova pastes through the clipboard (and puts your clipboard back); without Hyprland it can only
+copy the text for you to paste. Selection actions also need `wl-clipboard`.
+
+Turn them on in `~/.nova/nova.toml` and restart Nova:
+
+```toml
+[dictation]
+enabled = true            # hold-to-dictate
+selection_tools = true    # "rewrite this", "summarise this"
+```
+
+Then bind a key to `scripts/amd/novactl.sh dictate down` on press and `... up` on release. In
+Hyprland's Lua config (`~/.config/hypr/hyprland.lua`):
+
+```lua
+local nova = "/path/to/nova/scripts/amd/novactl.sh dictate"
+hl.bind("F10", hl.dsp.exec_cmd(nova .. " down"))
+hl.bind("F10", hl.dsp.exec_cmd(nova .. " up"), { release = true })
+```
+
+or in the older `hyprland.conf` syntax:
+
+```ini
+bind  = , F10, exec, /path/to/nova/scripts/amd/novactl.sh dictate down
+bindr = , F10, exec, /path/to/nova/scripts/amd/novactl.sh dictate up
+```
+
+`novactl.sh dictate` reads the access key from `nova.env` when there is one, and
+`dictate down --raw` skips the cleanup and types your words as heard. Every setting is in
+[docs/configuration.md](docs/configuration.md#dictation-and-selection-actions); what these features
+can reach is in [SECURITY.md](SECURITY.md#dictation-and-selection-actions).
 
 ## Plugins
 
