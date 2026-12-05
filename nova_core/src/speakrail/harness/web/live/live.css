@@ -144,8 +144,8 @@ main{flex:1;position:relative;min-height:0}
 .d-note{margin:10px 14px 0;padding:8px 10px;border-radius:var(--radius-sm);background:var(--color-surface-2);color:var(--brand-butter);font-size:12.5px}
 .drawer details{border-bottom:1px solid var(--color-border-subtle);padding:4px 0 16px}
 .drawer summary{cursor:pointer;padding:8px 0 4px;font-size:13.5px;text-transform:none;letter-spacing:0;color:var(--color-fg);font-weight:var(--weight-semibold);list-style:none}
-.drawer summary::before{content:"▸";display:inline-block;width:14px;font-size:10px;vertical-align:1px;transition:transform .12s}
-.drawer details[open]>summary::before{transform:rotate(90deg)}
+.drawer summary::before{content:"";display:inline-block;width:6px;height:6px;margin:0 8px 0 0;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;color:var(--color-fg-muted);vertical-align:middle;transform:rotate(-45deg);transition:transform .12s}
+.drawer details[open]>summary::before{transform:rotate(45deg)}
 .drawer summary::-webkit-details-marker{display:none}
 .d-kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:2px 0;color:var(--color-fg-muted)}
 .d-kv b{color:var(--color-fg);font-family:var(--font-mono);font-size:12px;font-weight:var(--weight-medium)}
@@ -164,7 +164,7 @@ main{flex:1;position:relative;min-height:0}
 .drawer .d-gpu{padding:0;border-bottom:0}
 .drawer .d-gpu>summary{display:grid;grid-template-columns:16px minmax(0,1fr) auto;row-gap:4px;align-items:baseline;
   font-size:13px;font-weight:var(--weight-regular);color:var(--color-fg-body);padding:8px 0 4px}
-.drawer .d-gpu>summary::before{font-size:10px;color:var(--color-fg-faint)}
+.drawer .d-gpu>summary::before{margin:0 10px 0 0;color:var(--color-fg-faint)}
 .drawer .d-gpu>summary b{margin-left:8px}
 .drawer .d-gpu>summary .d-bar{grid-column:2/-1;margin:0}
 .drawer .d-gpu.bare>summary{cursor:default}
@@ -177,6 +177,7 @@ main{flex:1;position:relative;min-height:0}
 .d-bar i{display:block;height:100%;width:100%;background:var(--brand-sage);transform:scaleX(0);transform-origin:left;transition:transform .3s}
 .d-bar i.warn{background:var(--brand-butter)}.d-bar i.hot{background:var(--brand-coral)}
 .d-chart{width:100%;height:40px;display:block;margin-top:4px;background:var(--color-surface-1);border-radius:var(--radius-sm)}
+.d-chart[hidden]{display:none}
 .d-sub{font-size:12px;color:var(--color-fg-subtle);margin:16px 0 4px}
 .d-list{display:flex;flex-direction:column;gap:4px}
 .d-item{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:6px 8px;border-radius:var(--radius-sm);background:var(--color-surface-1);font-size:12.5px;color:var(--color-fg-body)}
@@ -224,8 +225,8 @@ main{flex:1;position:relative;min-height:0}
 .d-restarting[hidden],.d-backdrop[hidden]{display:none}
 .d-restarting b{font-size:20px}
 /* wide: the page under the header makes room (chat unchanged, just narrower); narrower: the drawer overlays.
-   The header keeps its width, so its buttons and the centred name stay put; the status pills at its right end step left of the drawer. */
-@media (min-width:901px){ .d-backdrop{display:none} body.d-open{padding-right:380px} body.d-open .top{margin-right:-380px} body.d-open .status{margin-right:380px} }
+   The header keeps its width, so its buttons stay put; the status pills at its right end step left of the drawer, and the centred name steps out of their way. */
+@media (min-width:901px){ .d-backdrop{display:none} body.d-open{padding-right:380px} body.d-open .top{margin-right:-380px} body.d-open .status{margin-right:380px} body.d-open .brand{display:none} }
 @media (max-width:700px){
   .drawer{width:100%;border-left:0}
   .d-row{grid-template-columns:96px 1fr 40px}
