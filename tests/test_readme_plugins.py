@@ -68,4 +68,5 @@ def test_these_plugins_ship():
         "thinking_sounds",
         "tailscale",
         "weather",
+        "media",
     }

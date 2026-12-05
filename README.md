@@ -201,6 +201,7 @@ These ship with the clone. The secrets go in `secrets.env`:
 | `obsidian` | Reads and writes notes in an Obsidian vault, a folder of Markdown files on this computer: make a note, add to a note, read a note and search notes, only inside the folders you allow. | nothing | no | none |
 | `tailscale` | Serves the assistant on your Tailscale tailnet over HTTPS, tailnet only, and trusts the logins you list as if they had the access key. Never Funnel: nothing is exposed to the internet. | nothing | no | none |
 | `weather` | Current weather and a short forecast from Open-Meteo (free, no key), for the configured place, the assistant's `home_city`, or any city asked about. | api.open-meteo.com (forecast); geocoding-api.open-meteo.com (place names) | no | none |
+| `media` | Controls the music and video players on this computer through playerctl: play, pause, skip, what is playing, and volume. | nothing | no | none |
 
 `tests/test_readme_plugins.py` checks this table against each plugin's `plugin.toml`. Each plugin's
 own README lists its settings. To write your own, copy
