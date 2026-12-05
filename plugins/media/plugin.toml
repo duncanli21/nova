@@ -1,0 +1,21 @@
+name = "media"
+description = "Controls the music and video players on this computer through playerctl: play, pause, skip, what is playing, and volume."
+ability = "control the music player (play, pause, skip, what is playing, volume)"
+version = "0.1.0"
+# Nothing leaves this machine: the plugin only runs the local `playerctl` program, which talks to
+# the players over the desktop's own message bus (MPRIS).
+contacts = []
+hosted_model = false
+secrets = []
+python_requires = []
+
+[config]
+# The player to control when more than one is running, by name as `playerctl -l` shows it
+# ("spotify", "vlc", "firefox"). Empty: the one playing now, else the most recently active.
+player = ""
+# Players to leave alone, comma-separated ("firefox,chromium"): a browser tab that autoplays
+# should not take the voice commands meant for the music player. Empty: none.
+ignore_players = ""
+# How much one "volume up" or "volume down" moves, as a fraction of full volume (0.01-0.5):
+# 0.1 is ten percent.
+volume_step = 0.1

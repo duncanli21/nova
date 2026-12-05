@@ -6,11 +6,14 @@ versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Security
+### Added
 
-- The `hermes` agent's folder (`agent_cwd`), when empty, is now a folder of its own,
-  `<home>/plugin_data/hermes/work`, instead of your home folder, as `claude_code` already does. A
-  folder you set is still used as written.
+- **Media plugin** (the twentieth, off until enabled): voice control of desktop music and video
+  players through `playerctl` (MPRIS). Play, pause, toggle, next, previous, what is playing
+  (title, artist, player) and volume up, down or set, for the player in use, a favourite, or one
+  named aloud. Settings `player`, `ignore_players` and `volume_step`; it contacts nothing and is
+  skipped, with an install hint, when `playerctl` is missing. See
+  [plugins/media/README.md](plugins/media/README.md).
 
 ### Fixed
 
@@ -18,6 +21,12 @@ versioning](https://semver.org/spec/v2.0.0.html).
   when you resume as the reply's first sound is ready, Nova keeps that sound back (up to 1.2 s) and
   drops the reply if your next words show you were not done. `[turns] hold_first_audio`,
   `hold_first_audio_max_ms` and `hold_first_audio_tau` control it.
+
+### Security
+
+- The `hermes` agent's folder (`agent_cwd`), when empty, is now a folder of its own,
+  `<home>/plugin_data/hermes/work`, instead of your home folder, as `claude_code` already does. A
+  folder you set is still used as written.
 
 ## [0.1.0] - 2026-12-02
 

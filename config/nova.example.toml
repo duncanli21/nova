@@ -480,3 +480,15 @@
 # days = 3
 # The most one Open-Meteo request may take, in seconds (1-10).
 # timeout_s = 5.0
+
+# Voice control of music and video players through playerctl (play, pause, skip, what is playing,
+# volume). Needs the playerctl program installed. Each key below: plugins/media/README.md#settings
+# [plugins.media]
+# enabled = true
+# The player to control when several run, as `playerctl -l` names it ("spotify"); empty: the one
+# playing now, else the most recent.
+# player = ""
+# Players to leave alone, comma-separated ("firefox,chromium").
+# ignore_players = ""
+# How much one "volume up" or "volume down" moves, as a fraction of full volume (0.01-0.5).
+# volume_step = 0.1

@@ -974,6 +974,7 @@ documents it. `_template` is a guide for writing your own plugin and is never lo
 | `go_away` | none |
 | `hermes` | [`helper`, `helper_model`, `agent`, `agent_model`, `agent_toolsets`, `agent_budget_s`, `agent_cwd`, `improve_toolsets`, `improve_max_turns`, `improve_model`, `improve_model_strong`, `stop_on_cancel`, `helper_python`, `hermes_root`, `frontier`, `frontier_toolsets`, `frontier_model`, `provider`, `command`, `session_handoff`, `session_frontier`, `session_improve`, `session_helper`, `session_title_prefix`](../plugins/hermes/README.md#settings) |
 | `home_assistant` | [`url`, `allow`, `area_floors`, `notify`, `reminders`](../plugins/home_assistant/README.md#settings) |
+| `media` | [`player`, `ignore_players`, `volume_step`](../plugins/media/README.md#settings) |
 | `memory` | [`max_chars`, `auto`, `digest_days`, `digest_chars`, `digest_min_turns`, `continuity_min`](../plugins/memory/README.md#settings) |
 | `obsidian` | [`vault`, `allowed`, `inbox`, `read_notes`, `write_notes`, `read_chars`, `write_chars`, `search_results`, `snippet_chars`](../plugins/obsidian/README.md#settings) |
 | `persona_switch` | none |
