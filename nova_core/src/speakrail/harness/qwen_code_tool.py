@@ -1,3 +1,4 @@
+# Modified by the Nova project; see nova_core/CHANGES.md.
 """The qwen brain's coding module: Qwen Code (github.com/QwenLM/qwen-code) as a background agent, driven over stream-json.
 
 One agent per harness process (shared(): the voice session and the agent page both use it, and it outlives a voice session), started at
@@ -33,6 +34,8 @@ import re
 import subprocess
 import time
 import uuid
+
+from ..config import child_env
 
 AGENT_NOTE = ("You work in the background for a voice assistant; the user is talking to the assistant, not watching you. Do not ask "
               "the user questions: make sensible choices and state them in your final message. Follow-up messages from the user may "
@@ -147,9 +150,9 @@ class QwenCodeAgent:
                 "--approval-mode", "auto-edit"]
 
     async def _launch(self):
-        subprocess.run(["docker", "rm", "-f", self.name], capture_output=True)    # one a crashed harness left behind
+        subprocess.run(["docker", "rm", "-f", self.name], capture_output=True, env=child_env())    # one a crashed harness left behind
         self.proc = await asyncio.create_subprocess_exec(*self.command(), stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-                                                         stderr=asyncio.subprocess.DEVNULL, limit=1 << 24)
+                                                         stderr=asyncio.subprocess.DEVNULL, limit=1 << 24, env=child_env())   # Nova: not Nova's secrets
         self.reader = asyncio.ensure_future(self._read())
         await asyncio.wait_for(self._control({"subtype": "initialize"}), 120)
         self._feed("started", workspace=self.workspace)
@@ -207,7 +210,7 @@ class QwenCodeAgent:
                     await asyncio.wait_for(self.proc.wait(), 10)
                 except Exception:
                     pass
-            subprocess.run(["docker", "rm", "-f", self.name], capture_output=True)
+            subprocess.run(["docker", "rm", "-f", self.name], capture_output=True, env=child_env())
             if self.reader is not None:
                 await asyncio.gather(self.reader, return_exceptions=True)
         finally:
@@ -354,7 +357,7 @@ class QwenCodeAgent:
                 await asyncio.wait_for(self.proc.wait(), 15)
             except Exception:
                 pass
-        subprocess.run(["docker", "rm", "-f", self.name], capture_output=True)
+        subprocess.run(["docker", "rm", "-f", self.name], capture_output=True, env=child_env())
         if self.log:
             self.log.close(); self.log = None
 

@@ -24,6 +24,10 @@ PLUGINS = ROOT / "plugins"
 EXEMPT_FILE = "config_moves.py"
 # The trained tool catalog (training data, never edited): it names tools that are plugins' now.
 CATALOG = "harness/data/tools_catalog.json"
+# Tool names of another program, which happen to match a plugin's: Qwen Code's own built-in tools
+# (`web_search` among them), which the coding agent's permission policy names. Only those names, in
+# only that file.
+FOREIGN_TOOLS = {"harness/qwen_code_tool.py": frozenset({"web_search"})}
 # Core's own text files: its code, and the catalog, page scripts and markup that name tools too.
 SCANNED_SUFFIXES = (".py", ".json", ".js", ".html")
 
@@ -141,16 +145,23 @@ def core_references(
     core: Path, plugins: Path, exempt_tools: frozenset[str] | set[str] = frozenset()
 ) -> list[str]:
     """`path:line` of every line in core that refers to a plugin, apart from the exemptions"""
-    patterns = []
-    for name, folder in plugin_names(plugins).items():
-        named = (registered_tools(folder) - set(exempt_tools)) | declared_secrets(folder)
-        patterns += forbidden_forms(name, named)
+    named = [
+        (name, (registered_tools(folder) - set(exempt_tools)) | declared_secrets(folder))
+        for name, folder in plugin_names(plugins).items()
+    ]
+
+    def patterns_for(skip: frozenset[str]) -> list[re.Pattern]:
+        return [p for name, names in named for p in forbidden_forms(name, names - skip)]
+
+    patterns = patterns_for(frozenset())
     found = []
     for path in sorted(p for p in core.rglob("*") if p.suffix in SCANNED_SUFFIXES):
         if path in (core / EXEMPT_FILE, core / CATALOG):
             continue
+        foreign = FOREIGN_TOOLS.get(path.relative_to(core).as_posix())
+        checks = patterns_for(foreign) if foreign else patterns
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            if any(p.search(line) for p in patterns):
+            if any(p.search(line) for p in checks):
                 found.append(f"{path.relative_to(core)}:{number}")
     return found
 

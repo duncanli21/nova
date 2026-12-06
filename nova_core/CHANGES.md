@@ -223,6 +223,8 @@ or do not, so they are covered here only.
   - `src/speakrail/harness/web/live/live.css`: upstream's pane-sized subtitles and top-left timings log, with Nova's palette colours for the subtitle shadow and the log's background. `.agent-pane[hidden]` is not displayed: upstream's `display:flex` on the pane overrode the `hidden` attribute, so with the coding module off an empty pane took half the page.
   - `src/speakrail/config.py`: `CODING_DIR` sits with Nova's environment settings; `tests/test_config.py` expects both sides' defaults.
   - `tests/test_resolver.py`: `test_the_list_to_pick_from` lists `nvidia-e4b-12gb` at 24 GB and 16 GB again (upstream's new lists left it out, though the config is still offered there).
+  - `src/speakrail/harness/qwen_session.py`, `tests/test_qwen.py`: Nova's web search is a plugin's lead tool, so core names no search tool: `misrouted(calls, said, search)` and `_for_qwen(decl, search)` take the lead tool's name, and the session passes `self._lead_held` (also for its "Let me check." filler). With no lead tool, no call counts as a search.
+  - `src/speakrail/harness/qwen_code_tool.py`: the `docker` children (the agent's container, and `docker rm`) get `config.child_env()`, so core's secrets and the plugins' are not in their environment.
 
 ## Files added by Nova
 

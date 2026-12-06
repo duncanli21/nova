@@ -1,3 +1,4 @@
+# Modified by the Nova project; see nova_core/CHANGES.md.
 """QwenSession: the live harness with Qwen4-35B-A3B as the brain, by prompting alone (no training), over OpenAI chat completions.
 
 Everything that hears and speaks is MicroSession's, unchanged: the ASR words, the turn head and its endpoint rule (with the peek
@@ -58,12 +59,13 @@ ASKS_ORGANISER = re.compile(r"(?i)\b(to-?dos?|lists?|notes?|remind|reminder|reme
 OWN_FILES = re.compile(r"(?i)\b(my|our|the)\s+(project|repo|repository|code|files?|folder|workspace|script|tests?)\b|\breadme\b")
 
 
-def misrouted(calls: list, said: str) -> bool:
-    """with the coding module: is this tool call really work for the agent? (see above)"""
+def misrouted(calls: list, said: str, search: str | None = None) -> bool:
+    """with the coding module: is this tool call really work for the agent? (see above)
+    (Nova: `search` = the name of the plugin's lead tool, the web search; core names none)"""
     names = {c["name"] for c in calls}
     if names <= ORGANISER and not ASKS_ORGANISER.search(said):
         return True
-    return "web_search" in names and bool(OWN_FILES.search(said))
+    return search is not None and search in names and bool(OWN_FILES.search(said))
 
 
 WORD_TAILS = ("Speak:", "Task:", "Cancel:", "Allow:", "Reject:", "Listen:")
@@ -184,7 +186,7 @@ READ_TOOL = {"type": "function", "function": {
 CHECK_AGAIN = re.compile(r"(?i)^\s*(okay,?\s*)?let me (check|look)[^.!?]*[.!?]\s*")   # Qwen's own lead-in after the harness said one
 
 
-def _for_qwen(decl: dict) -> dict:
+def _for_qwen(decl: dict, search: str | None = None) -> dict:
     """a tool declaration as Qwen gets it: todo_add's due date is optional (the trained catalog lists it as required, and Qwen would
     make one up)"""
     d = json.loads(json.dumps(decl))
@@ -194,7 +196,7 @@ def _for_qwen(decl: dict) -> dict:
         # route_eval: "write me a script" and "look at my failing tests" went onto the to-do list instead of to the agent
         f["description"] = ("Add an item to the user's personal to-do list. Only when the user asks to put something on their to-do list "
                             "or to remind them of it; never for work they want done now.")
-    elif f["name"] == "web_search":
+    elif search is not None and f["name"] == search:   # Nova: the lead tool's name, given
         f["description"] += " For the public web only: never for the user's own files or projects."
     return d
 
@@ -205,7 +207,7 @@ class QwenSession(MicroSession):
         m = replace(mcfg or MicroCfg(), claude=False, frontier=False, notes=False, allow_interject=False, early="off")
         self.coding = bool(CFG.coding)
         super().__init__(cfg, hub, send, log_dir, m)   # declares the local tools, reset_chat and web_search (SEARCH set) in self.decls
-        tools = [_for_qwen(d) for d in self.decls]
+        tools = [_for_qwen(d, self._lead_held) for d in self.decls]   # Nova: the web search is a plugin's lead tool
         if self.m.tools:
             tools.append(READ_TOOL)                  # the trained catalog can add to lists but not read them back
         self.chat = QwenChat(self.m.url, self.m.reply_temp, self.m.reply_top_p, self.m.reply_top_k, self.m.reply_max_tokens, tools)
@@ -417,7 +419,7 @@ class QwenSession(MicroSession):
                     # tool_hold_ms. If they go on, the early-start undo cancels this reply and the tool never runs (a counter went
                     # up twice: once for "count my push-ups." and once for the rest of the sentence)
                     await self._tool_hold(R)
-                if rnd == 0 and self.coding and R.said and misrouted(calls, R.said):
+                if rnd == 0 and self.coding and R.said and misrouted(calls, R.said, self._lead_held):
                     self.counters["misroute_net"] = self.counters.get("misroute_net", 0) + 1
                     self._line(f"    (a tool call that is work for the agent: {[c['name'] for c in calls]} -> Task)")
                     if R.n_words() == 0:
@@ -425,7 +427,7 @@ class QwenSession(MicroSession):
                     R.word, R.qraw = "task", "Task: " + (R.qraw.strip() or "On it.")
                     asyncio.ensure_future(self._agent_act("task", R.said))
                     break
-                if (any(c["name"] == "web_search" for c in calls) and R.n_words() == R.round_w and not getattr(R, "hold", "")
+                if (any(c["name"] == self._lead_held for c in calls) and R.n_words() == R.round_w and not getattr(R, "hold", "")
                         and not getattr(tr, "search_filler", False)):                 # once per reply: a second search says nothing
                     # a search takes a second or two: if the model said nothing first, the harness does (as the trained brain's harness)
                     self._say(R, "Let me check. ")

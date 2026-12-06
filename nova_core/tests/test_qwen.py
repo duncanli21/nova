@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by the Nova project; see nova_core/CHANGES.md.
 """The qwen brain's pure parts, with no engines: how a reply's first word decides, how a second decision word inside a reply is kept
 out of the speech and the context, the coding agent's permission policy, and the system prompt with and without the coding module.
 
@@ -63,10 +64,11 @@ def test_work_for_the_agent_is_not_a_tool_call():
     c = lambda *names: [{"name": n} for n in names]
     assert misrouted(c("todo_add"), "Write me a little Python script that renames my photos by date.")
     assert misrouted(c("list_add"), "What's in the README of my project?")
-    assert misrouted(c("web_search"), "What's in the README of my project?")
+    assert misrouted(c("web_search"), "What's in the README of my project?", search="web_search")   # Nova: the lead tool's name is given
+    assert not misrouted(c("web_search"), "What's in the README of my project?"), "with no lead tool, no call is a search"
     assert not misrouted(c("list_add", "list_add"), "Add eggs and milk to my shopping list.")
     assert not misrouted(c("todo_add"), "Remind me to call the bank tomorrow.") and not misrouted(c("record_note"), "Make a note that the plumber comes on Tuesday.")
-    assert not misrouted(c("web_search"), "Who won the last Formula One race?") and not misrouted(c("get_weather"), "What's the weather in Berlin?")
+    assert not misrouted(c("web_search"), "Who won the last Formula One race?", search="web_search") and not misrouted(c("get_weather"), "What's the weather in Berlin?")
 
 
 def test_the_permission_policy():
