@@ -187,6 +187,7 @@ function onMessage(ev) {
     case "tool": cardTool(m); break;
     case "reply_end": botSpeaking = false; setState("listening"); userRaw = ""; fadeBotLater(6000); rekeyWhenIdle(); break;
     case "stop_audio": stopPlayback(); botSpeaking = false; setState("listening"); if (botRaw) showBot(botRaw, true); userRaw = ""; fadeBotLater(2500); break;
+    case "dictation": dictationEvent(m); break;   // Nova: hold-to-dictate
     case "wake": setWake(m); break;
     case "notice": ring(); showBot(m.text, false); fadeBotLater(6000); break;   // amd-port: a plugin's line with a result said later
     case "turn": logTurn(m); break;
@@ -300,6 +301,22 @@ function playChunk(utt, pcm) {
   src.start(playCursor); playCursor += pcm.length / playCtx.sampleRate;
   sources.push(src); src.onended = () => { sources = sources.filter((s) => s !== src); };
 }
+
+// ---------------------------------------------------------------- hold-to-dictate (Nova)
+// The server types what is said while the key is held, into the focused window, instead of answering it. The desktop app and the
+// compositor's keys reach this as window.novaDesktop.dictate("down" | "up") (the app's ptt hook, if it has one, lives beside it).
+// The mic is the running session's: with none running the key does nothing but say so.
+function dictationEvent(m) {
+  setState(m.state === "listening" || m.state === "working" ? "dictating" : (botSpeaking ? "speaking" : "listening"));
+  if (m.message) { showBot(m.message, m.state === "failed" || m.state === "denied"); fadeBotLater(5000); }
+}
+function dictate(edge) {
+  if (edge !== "down" && edge !== "up") return "bad-edge";
+  if (!running || !ws || ws.readyState !== 1) { if (edge === "down") { showBot("Dictation needs the page started: press start first.", true); fadeBotLater(4000); } return "not-running"; }
+  ws.send(JSON.stringify({ cmd: "dictate", edge }));
+  return "sent";
+}
+window.novaDesktop = Object.assign(window.novaDesktop || {}, { dictate });
 
 $("go").onclick = start;
 $("stop").onclick = () => stop(false);

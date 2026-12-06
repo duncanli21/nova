@@ -62,6 +62,28 @@
 # names an age, a pace and a texture.
 # cfg = 1.5
 
+[dictation]
+# Hold-to-dictate: speech typed at the cursor of the focused window instead of answered. Off by
+# default because it types into other programs; it works only for the page on this computer.
+# See enabled in docs/configuration.md (Dictation and selection actions).
+# enabled = false
+# Milliseconds of quiet to wait for the recogniser's last words after the key is released.
+# settle_ms = 700
+# Seconds after which a held dictation key ends by itself.
+# max_seconds = 60.0
+# Lets Nova read the text you highlight and type over it ("rewrite this more formally"). Off by
+# default; works only for the page on this computer. See selection_tools in docs/configuration.md.
+# selection_tools = false
+# The most characters of the highlight that are read.
+# selection_max_chars = 8000
+# How text is put into the focused window: auto, wtype, clipboard or copy. auto uses wtype when
+# installed. See typer in docs/configuration.md (Dictation and selection actions).
+# typer = "auto"
+# Whether what you dictate goes through one short language-model cleanup (fillers removed,
+# spoken corrections applied, punctuation added) before it is typed. See cleanup in
+# docs/configuration.md.
+# cleanup = true
+
 [wake]
 # Names that wake the assistant, separated by commas. Empty means it always listens; name
 # a word here to make it wait to hear it. A single plain word (letters a-z) works best.

@@ -11,6 +11,7 @@ description = "fake keys used as test fixtures"
 regexes = [
   '''fw-test-marker-[0-9a-f]{4}''',
   '''access-test-marker-[0-9a-f]{4}''',
+  '''a-long-enough-test-key-0123456789''',
   '''sk-live-4f9a8b7c6d5e''',
   # RFC 6455's example Sec-WebSocket-Key ("the sample nonce"), not a secret
   '''dGhlIHNhbXBsZSBub25jZQ==''',

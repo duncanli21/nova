@@ -23,6 +23,9 @@ NOVA_CORE_OWN_FILES=(
     nova_core/src/speakrail/harness/house.py
     nova_core/src/speakrail/harness/ingress.py
     nova_core/src/speakrail/harness/phrase_render.py
+    nova_core/src/speakrail/harness/dictation.py
+    nova_core/src/speakrail/harness/typer.py
+    nova_core/src/speakrail/harness/selection.py
     nova_core/src/speakrail/harness/voice_choice.py
     nova_core/src/speakrail/harness/default_voices.py
     nova_core/src/speakrail/harness/voice_design.py

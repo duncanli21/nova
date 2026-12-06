@@ -482,6 +482,8 @@ class Session:
                 ev = json.loads(msg)
                 t = time.monotonic()
                 k = ev.get("type")
+                dg = getattr(self, "dictation", None)                  # Nova: while a dictation key is held the words are not the assistant's (harness/dictation.py)
+                if dg is not None and (ev := dg.filter(k, ev, t)) is None: continue
                 wg = getattr(self, "wake", None)                       # amd-port: wake-word gate
                 if wg is not None:
                     ev = wg.filter(k, ev, t)

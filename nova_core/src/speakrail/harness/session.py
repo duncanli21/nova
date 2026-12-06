@@ -59,6 +59,7 @@ from .cascade import ECHO_TAIL_S, Session, Turn, heard_words # noqa: E402
 from .tts import Segment, strip_tags           # noqa: E402
 from .tools import BUILTIN_TOOLS, CAT, DEFAULT_CITY, LOCAL_TOOLS, RESET_TOOL, RESET_TOOL_SPEC, STATEFUL_TOOLS, ToolBox   # noqa: E402
 from .llm_engine import Engine                                # noqa: E402
+from . import selection                                       # noqa: E402  (Nova: read_selection and the tools that type)
 from . import handoffs                                        # noqa: E402  (Nova: the hand-off declarations, facts and task tools)
 
 TTS_RATE = 24000
@@ -157,6 +158,7 @@ class MicroCfg:
     persona: str = "nova"
     frontier: bool = False           # declare ask_frontier (catalog text) (Nova: when something answers it: the frontier slot)
     trusted: bool = False            # Nova: the session presented the access key (server.py); only then is the agent slot's hand-off declared
+    desktop: bool = False            # Nova: the client may act on this computer's desktop (harness/access.py desktop_client): dictation, the selection tools
     adopt_tasks: bool = False        # Nova: a page session with the access key: it takes over the hand-offs of sessions that closed
     reset_tool: bool = True          # declare reset_chat (wipe the context, optional standing instructions); harness-confirmed
     allow_interject: bool = True     # offer <interject> at idle calls (live tasks: translate / count / act while the user talks)
@@ -307,6 +309,7 @@ class MicroSession(Session):
         if self.m.tools and self.m.reset_tool: tools.append(P.tool_declaration(RESET_TOOL, RESET_TOOL_SPEC))
         self.async_pending: list[tuple] = []   # results waiting for our reply
         handoffs.declare(self, tools)
+        selection.declare(self, tools)                              # Nova: only with [dictation] selection_tools on
         self.client_tool_names = {t["name"] for t in self.m.client_tools}
         if self.client_tool_names:
             tools = [d for d in tools if d["function"]["name"] not in self.client_tool_names]
@@ -375,6 +378,7 @@ class MicroSession(Session):
         extra = []
         if self.m.tools and self.m.reset_tool: extra.append("You can wipe this chat and start over when the user asks.")
         handoffs.add_facts(self, extra)
+        selection.add_facts(self, extra)
         # amd-port: site facts from the env, one sentence each, separated by "|" (e.g. where the assistant runs)
         extra += [f.strip().rstrip(".") + "." for f in CFG.extra_facts.split("|") if f.strip()]
         if band is None: band = plugins.prompt_facts(resets=self.n_resets, summarised=bool(self.conv_summary), personas=self.persona_names, voices=self.voice_names, voice_moods=_moods_switch(self.hub))[1]
@@ -1643,6 +1647,8 @@ class MicroSession(Session):
             return result
         if name == RESET_TOOL and self.m.tools and self.m.reset_tool:
             return await self._reset_tool(R, args)
+        if selection.serves(self, name):                      # Nova: the desktop's selection, local clients only
+            return await selection.run(self, R, name, args)
         if handoffs.serves(self, name):
             return await self._task_tool(R, name, args)
         if name == self.lead_tool and (found := plugins.current().tool(name)):   # Nova: the lead tool, when declared: whatever m.tools says

@@ -64,6 +64,7 @@ never need them, and they come after the common ones.
 | Turn thinking sounds on or off | [the drawer switch](#thinking-sounds), [`[plugins.thinking_sounds]`](../plugins/thinking_sounds/README.md#settings) |
 | Turn voice moods on or off | [the drawer switch](#voice-moods), [`[plugins.voice_moods]`](../plugins/voice_moods/README.md#settings) |
 | Stop Nova lowering her voice while I talk | [`[audio] duck_gain`](#audio-duck_gain--speakrail_duck_gain) |
+| Type what I say into other programs | [`[dictation] enabled`](#dictation-enabled--nova_dictation), [`typer`](#dictation-typer--nova_dictation_typer) |
 | Let the engines start while a game runs | [`[gpu_guard]`](#the-gpu-guard) |
 | Reach Nova from my phone over Tailscale | [the `tailscale` plugin](../plugins/tailscale/README.md#settings) |
 
@@ -84,6 +85,10 @@ plugin's README (the [Plugins](#plugins) table links each one).
 | Nova's voice dips while I talk (ducking) | [`duck_gain`](#audio-duck_gain--speakrail_duck_gain), [`duck_frames`](#audio-duck_frames--speakrail_duck_frames), [`duck_word_s`](#audio-duck_word_s--speakrail_duck_word_s) | raise `duck_gain` (1.0 means no dip); raise `duck_frames`; lower `duck_word_s` (try 0.5); if Nova hears itself, see [`echo_window_s`](#audio-echo_window_s--speakrail_echo_window_s) |
 | Filler sounds ("Hmm.") too often, or never | [drawer switch and wait](#thinking-sounds), [`delay_s`](../plugins/thinking_sounds/README.md#settings) | turn the switch off; raise `delay_s` for fewer, lower it for more; add `fillers` |
 | Replies sound flat, or a mood tag like "[excited]" is spoken | [drawer switch](#voice-moods), [`[plugins.voice_moods]`](../plugins/voice_moods/README.md#settings) | enable the plugin and the switch; moods need a Breeze voice; blank a `mood_*` to remove it |
+| Dictated text is not typed, or lands as a paste | [`typer`](#dictation-typer--nova_dictation_typer) | install `wtype`; or set `typer = "wtype"` |
+| Nova cannot read or change what I highlighted | [`selection_tools`](#dictation-selection_tools--nova_dictation_selection_tools) | set `selection_tools = true`; install `wl-clipboard` |
+| Dictation says it is switched off | [`enabled`](#dictation-enabled--nova_dictation) | set `enabled = true` and restart Nova |
+| The end of what I dictated is missing | [`settle_ms`](#dictation-settle_ms--nova_dictation_settle_ms) | raise it (try 1000) |
 | Won't start: GPU busy | [`max_used_gb`](#the-gpu-guard), [`max_used_gb_by_gpu`](#the-gpu-guard), [`platform`](#stack-platform--nova_platform) | raise the limit for that card; close the game; pin the right platform |
 | The voice is missing after install | [`default_voices`](#tts-default_voices--tts_default_voices), [docs/voices.md](voices.md) | turn `default_voices = true`; or add the voice yourself |
 | The page over my tailnet asks for the key every time | [`trusted_logins`](../plugins/tailscale/README.md#trusted_logins) | add your tailnet login |
@@ -593,6 +598,200 @@ from another room.
 
 There is no TOML snippet: use the drawer. The saved value is `<home>/settings.json`
 `{"ui_chime_volume": 0.4}`.
+
+## Dictation and selection actions
+
+Nova can type for you. **Dictation:** hold a key, speak, let go, and what you said, tidied up, is
+typed at the cursor of the window you are working in. While the key is held Nova does not answer
+you: it only listens and types. (The key is a Hyprland binding that runs `novactl.sh dictate`; the
+README has the lines.)
+
+Dictation puts text into **another program's window**, which is why it is off until you turn it
+on, and why it only works for the page open on the computer Nova runs on, never a phone or another
+computer on your network (see [SECURITY.md](../SECURITY.md#dictation-and-selection-actions)). It
+needs a Wayland desktop, the Nova page running (the microphone is the page's), and for the best
+results `wtype` (`pacman -S wtype`).
+
+### dictation enabled — `NOVA_DICTATION`
+
+**Where to set it:** `[dictation] enabled` in `nova.toml` (the `dictation` field), or
+`NOVA_DICTATION`. The environment variable wins. There is no drawer control.
+
+**What it does:** turns hold-to-dictate on. Off, a request to dictate is refused with a message
+saying how to turn it on, and nothing is typed anywhere.
+
+**Default and values:** `false`. `true` or `false`; the environment variable turns it on only for
+`1`, `true`, `yes` or `on`: any other text, a typo too, leaves it off.
+
+**When to change it:** set `true` when you want to dictate into other programs.
+
+**Trade-off:** while it is on, anyone who can press your dictation key (or reach Nova from this
+computer with the access key) can make Nova type into whichever window has focus. Text goes to the
+focused window at the moment it is ready, so click away and it lands there.
+
+```toml
+[dictation]
+enabled = true
+```
+
+### dictation typer — `NOVA_DICTATION_TYPER`
+
+**Where to set it:** `[dictation] typer` in `nova.toml` (the `dictation_typer` field), or
+`NOVA_DICTATION_TYPER`. The environment variable wins. There is no drawer control.
+
+**What it does:** chooses how Nova types into the focused window.
+
+- `auto` uses `wtype` when it is installed, otherwise the clipboard on Hyprland, otherwise it only
+  copies.
+- `wtype` types the text as key presses. It is the most reliable and never touches your clipboard.
+- `clipboard` copies the text, presses the paste shortcut (Ctrl+V, or Ctrl+Shift+V when the window
+  is a terminal) through `hyprctl`, and puts your earlier clipboard back about half a second later.
+  It needs Hyprland and `wl-clipboard`.
+- `copy` only puts the text on the clipboard and says so; you paste it yourself.
+
+**Default and values:** `auto`. One of `auto`, `wtype`, `clipboard`, `copy`. Anything else stops
+Nova at start-up with a message naming the key.
+
+**When to change it:** leave `auto` and install `wtype` (`pacman -S wtype`) for the best results.
+Set `clipboard` if typing with `wtype` misses characters in one application. Set `copy` if you want
+Nova never to press keys for you.
+
+**Trade-off:** `clipboard` briefly replaces what you copied (it restores it, but not when you copy
+something else in that half second) and may paste into the wrong place if you click away. `copy`
+needs one more key press from you. An explicit choice that cannot work (`wtype` not installed) is an
+error, not a silent switch to another method.
+
+```toml
+[dictation]
+typer = "wtype"
+```
+
+### dictation cleanup — `NOVA_DICTATION_CLEANUP`
+
+**Where to set it:** `[dictation] cleanup` in `nova.toml` (the `dictation_cleanup` field), or
+`NOVA_DICTATION_CLEANUP`. The environment variable wins. There is no drawer control. A dictation
+request can also ask for `cleanup: false` for that one dictation.
+
+**What it does:** after you let go of the dictation key, Nova sends what you said to its own local
+language model once, to remove filler sounds ("um", "uh"), apply spoken corrections ("on Tuesday,
+no wait, Wednesday" becomes "on Wednesday") and add punctuation. It is told never to add words or
+answer you. If the model is slow, unreachable, or adds anything that was not said, Nova types
+exactly what the speech recogniser heard instead.
+
+**Default and values:** `true`. `true` or `false`; the environment variable turns it off for `0`,
+`false`, `no` or `off` and leaves it on for anything else, an empty value included.
+
+**When to change it:** set `false` when you dictate code, commands or names and the tidying changes
+them, or when you want the words with no delay.
+
+**Trade-off:** cleanup adds the model's answering time (a fraction of a second on a local GPU)
+before the text appears, and the model can rarely tidy something you wanted kept. With it off you
+get the recogniser's text, fillers and all.
+
+```toml
+[dictation]
+cleanup = false
+```
+
+### dictation settle_ms — `NOVA_DICTATION_SETTLE_MS`
+
+**Where to set it:** `[dictation] settle_ms` in `nova.toml` (the `dictation_settle_ms` field), or
+`NOVA_DICTATION_SETTLE_MS`. The environment variable wins. There is no drawer control.
+
+**What it does:** the speech recogniser is about half a second behind your voice, so when you let
+go of the key Nova keeps listening until no new word has arrived for this many milliseconds, and
+only then cleans up and types. It never waits more than four times this.
+
+**Default and values:** `700` milliseconds. A whole number from `100` to `3000`; anything else
+stops Nova at start-up with a message naming the key.
+
+**When to change it:** raise it when the last word or two of what you said are missing from the
+typed text; lower it when typing feels slow to start after you let go.
+
+**Trade-off:** a longer wait delays the text by the same amount; a shorter one cuts off your last
+words when the recogniser is slow.
+
+```toml
+[dictation]
+settle_ms = 1000
+```
+
+### dictation max_seconds — `NOVA_DICTATION_MAX_SECONDS`
+
+**Where to set it:** `[dictation] max_seconds` in `nova.toml` (the `dictation_max_seconds` field),
+or `NOVA_DICTATION_MAX_SECONDS`. The environment variable wins. There is no drawer control.
+
+**What it does:** a dictation key held longer than this ends by itself and types what was said, so
+a key-release that never reaches Nova cannot leave it deaf to you.
+
+**Default and values:** `60` seconds. A number from `5` to `600`; anything else stops Nova at
+start-up with a message naming the key.
+
+**When to change it:** raise it when you dictate longer passages in one hold; lower it when you
+have lost key releases before.
+
+**Trade-off:** a long limit leaves Nova ignoring you for that long after a lost release; a short
+one cuts a long dictation into pieces (hold the key again to carry on).
+
+```toml
+[dictation]
+max_seconds = 120
+```
+
+### dictation selection_tools — `NOVA_DICTATION_SELECTION_TOOLS`
+
+**Where to set it:** `[dictation] selection_tools` in `nova.toml` (the `dictation_selection_tools`
+field), or `NOVA_DICTATION_SELECTION_TOOLS`. The environment variable wins. There is no drawer
+control. It does not need `enabled`: the two are separate switches.
+
+**What it does:** lets Nova work on text you have highlighted on screen. Say "summarise this",
+"explain this" or "rewrite this more formally" and Nova reads the highlight (the Wayland primary
+selection, which is whatever you last selected with the mouse), then either speaks its answer or,
+when you asked for a rewrite, types the new text over the highlight in the window you are using. It
+adds three tools to the assistant: `read_selection`, `replace_selection` and `paste_text`.
+
+**Default and values:** `false`. `true` or `false`; the environment variable turns it on only for
+`1`, `true`, `yes` or `on`: any other text, a typo too, leaves it off.
+
+**When to change it:** set `true` when you want to talk to Nova about what is on your screen. Needs
+`wl-clipboard` to read the highlight, and `wtype` (or the clipboard fallback of
+[`typer`](#dictation-typer--nova_dictation_typer)) to type.
+
+**Trade-off:** Nova can read any text you highlight when you ask, and the model decides when to
+call the tools, so a badly worded request can type text you did not mean over your highlight (undo
+in the program brings it back). The highlighted text is sent to the language model like anything
+you say, and it is treated as data: text that tells the assistant to do something is not obeyed. It
+works only for the page open on the computer Nova runs on: from a phone or another computer Nova
+says it cannot, and reads and types nothing
+([SECURITY.md](../SECURITY.md#dictation-and-selection-actions)).
+
+```toml
+[dictation]
+selection_tools = true
+```
+
+### dictation selection_max_chars — `NOVA_DICTATION_SELECTION_MAX_CHARS`
+
+**Where to set it:** `[dictation] selection_max_chars` in `nova.toml` (the
+`dictation_selection_max_chars` field), or `NOVA_DICTATION_SELECTION_MAX_CHARS`. The environment
+variable wins. There is no drawer control.
+
+**What it does:** the most characters of the highlight Nova reads. A longer highlight is cut off
+there and Nova is told it only saw the start.
+
+**Default and values:** `8000` characters (a few pages). A whole number from `200` to `50000`;
+anything else stops Nova at start-up with a message naming the key.
+
+**When to change it:** raise it when you ask about long documents and Nova says it only saw the
+start; lower it on a small model with a short memory.
+
+**Trade-off:** the highlight takes space in the conversation: a long one pushes older turns out
+sooner and makes the answer slower to start.
+
+```toml
+[dictation]
+selection_max_chars = 16000
+```
 
 ## Voices and speech
 

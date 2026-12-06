@@ -7,6 +7,7 @@
 #   novactl.sh service-install [--no-autostart] | service-remove   write and enable the systemd user unit for this checkout | disable, stop, delete it
 #   novactl.sh autostart on|off|status         whether Nova starts with the user manager (never starts or stops her now)
 #   novactl.sh install [--config X]           nova engine install for the config's engines (needs uv and the network)
+#   novactl.sh dictate down|up [--raw]         hold-to-dictate (docs/configuration.md): what a key binding calls; needs [dictation] enabled and the page open and started
 #   novactl.sh logs [name] | help              the service's journal, or one of Nova's logs (harness, an engine)
 #   novactl.sh test [--config X] [--cpu]       engine test for the config's three engines, with its params
 #   novactl.sh verify [--config X] [--cpu] [--quick]   the test tapes through the whole stack, agents faked
@@ -98,7 +99,7 @@ speakrail_layout() { (cd "$REPO" && unset PYTHONHOME && PYTHONPATH=$REPO/nova_co
 # then prints "write error: Broken pipe" itself, so the status and verify lines go through this
 say() { echo "$@" 2>/dev/null; }
 
-usage() { echo "usage: novactl.sh COMMAND [--config X] [--cpu] [--force] [--quick]"; sed -n 3,17p "$0" | cut -c3-; }
+usage() { echo "usage: novactl.sh COMMAND [--config X] [--cpu] [--force] [--quick]"; sed -n 3,18p "$0" | cut -c3-; }
 cmd=${1:-status}; shift || true
 CONFIG='' CPU=0 FORCE=0 QUICK=0 REST=() CPU_REMEMBERED=0 AUTOSTART=1
 while [ $# -gt 0 ]; do
@@ -551,6 +552,18 @@ case $cmd in
     if [ "${REST[0]:-}" = speakrail ]; then REST=("${REST[@]:1}"); fi
     if [ ${#REST[@]} -gt 0 ] && [[ ${REST[0]} != -* ]]; then nova logs "${REST[@]}"
     else journalctl --user -u "$SERVICE" -n "$LOG_LINES" --no-pager "${REST[@]}"; fi ;;
+  dictate)
+    # a key's edge to the open page's session: the one with the microphone. The server takes it from
+    # this computer only, with the access key (from nova.env) unless the settings do not require one;
+    # the key goes in a header read from a pipe, never in the arguments any user can list
+    edge=${REST[0]:-}; raw=1
+    [ "${REST[1]:-}" = --raw ] && raw=0
+    case $edge in down|up) ;; *) echo "usage: novactl.sh dictate down|up [--raw]"; exit 2 ;; esac
+    port=$(cd "$REPO" && unset PYTHONHOME && PYTHONPATH=$REPO/nova_core/src "$PY" -I -c 'from speakrail.config import CFG; print(CFG.ui_port)' 2>/dev/null) || port=$UI_PORT_DEFAULT
+    out=$(curl -sS --max-time 10 -X POST -H @<(printf 'X-Access-Key: %s\n' "${SPEAKRAIL_ACCESS_KEY:-}") \
+      "http://127.0.0.1:${port:-$UI_PORT_DEFAULT}/api/dictate?edge=$edge&cleanup=$raw" 2>&1) || { echo "dictate: Nova did not answer on port ${port}: $out"; exit 1; }
+    case $out in *'"ok": true'*) exit 0 ;; esac
+    echo "dictate: $out"; exit 1 ;;
   help) usage ;;
   test)
     out=$NOVA_HOME/logs/novactl/$(ts)-test-$CONFIG; mkdir -p "$out"; failed=0

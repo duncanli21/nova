@@ -24,16 +24,52 @@ def _bytes(text: str) -> bytes:
 PROXY_HEADERS = ("forwarded", "x-real-ip", "via")
 
 
+def proxied(request) -> bool:
+    """Whether the request carries a header only a proxy adds."""
+    return any(
+        name.lower() in PROXY_HEADERS or name.lower().startswith("x-forwarded-")
+        for name in request.headers
+    )
+
+
+def peer_is_loopback(request) -> bool:
+    """Whether the socket the request arrived on is a connection from this computer. The peer
+    address of the socket, not a header: a client on the network can send any Host."""
+    transport = getattr(request, "transport", None)
+    peer = transport.get_extra_info("peername") if transport is not None else None
+    if not isinstance(peer, tuple) or not peer:
+        return False  # a Unix socket (a plugin's proxy) or no socket at all
+    try:
+        address = ipaddress.ip_address(str(peer[0]).split("%")[0])
+    except ValueError:
+        return False
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
+        address = address.ipv4_mapped
+    return address.is_loopback
+
+
+def desktop_client(request, key_ok: bool) -> bool:
+    """Whether a client may act on this computer's desktop (type into a window, read what is
+    highlighted): it is trusted (`key_ok`: the access key, or no key required on loopback), came
+    in on the main listener from a loopback socket, names this machine, and went through no proxy.
+    A tailnet, LAN or proxied client never passes, whatever it sends."""
+    return bool(
+        key_ok
+        and request is not None
+        and not listener_of(request)
+        and peer_is_loopback(request)
+        and local_host(request)
+        and not proxied(request)
+    )
+
+
 def open_request(request) -> bool:
     """With the key not required: a request is trusted only when it names this machine and did not
     come through a proxy. The bind address is not enough: a rebinding site or a reverse proxy on
     this computer reaches the loopback socket with another Host or a forwarding header."""
     if request is None or CFG.require_key or not local_host(request):
         return False
-    return not any(
-        name.lower() in PROXY_HEADERS or name.lower().startswith("x-forwarded-")
-        for name in request.headers
-    )
+    return not proxied(request)
 
 
 def check_key(given: str | None, request=None) -> bool:
