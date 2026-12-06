@@ -220,7 +220,7 @@ or do not, so they are covered here only.
 - Merge of upstream `e9500d2..aba4e7d` (the Qwen4 brain, the Qwen Code coding agent, Strata), kept off: `brain` defaults to `speakrail` and `coding` to false, and no Nova layout sets either.
   - `src/speakrail/harness/server.py`: the agent socket (`/agent/ws`, `/live/agent/ws`) takes the access key (`check_key`, as the drawer does; 401 without it) and this server's own host name (`host_allowed`, 403), on top of upstream's origin check, since the agent runs shell commands. The agent's page, socket and `agent/info` are served on the main listener only, not on a plugin's listener; `make_app` adds upstream's `on_cleanup_agent`.
   - `src/speakrail/harness/web/agent/agent.js`: the socket sends the access key the voice page keeps (`assistant.access_key` in this origin's localStorage or sessionStorage) as `?ck=`.
-  - `src/speakrail/harness/web/live/live.css`: upstream's pane-sized subtitles and top-left timings log, with Nova's palette colours for the subtitle shadow and the log's background.
+  - `src/speakrail/harness/web/live/live.css`: upstream's pane-sized subtitles and top-left timings log, with Nova's palette colours for the subtitle shadow and the log's background. `.agent-pane[hidden]` is not displayed: upstream's `display:flex` on the pane overrode the `hidden` attribute, so with the coding module off an empty pane took half the page.
   - `src/speakrail/config.py`: `CODING_DIR` sits with Nova's environment settings; `tests/test_config.py` expects both sides' defaults.
   - `tests/test_resolver.py`: `test_the_list_to_pick_from` lists `nvidia-e4b-12gb` at 24 GB and 16 GB again (upstream's new lists left it out, though the config is still offered there).
 
