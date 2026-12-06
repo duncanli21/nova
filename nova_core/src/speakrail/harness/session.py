@@ -52,7 +52,7 @@ from ..config import CFG                                    # noqa: E402
 from .. import plugins                                      # noqa: E402  (Nova: the plugin registry)
 from . import persona, phrase_render, voice_choice            # noqa: E402
 from . import protocol as P                                        # noqa: E402
-from .tokens_v1 import SIL_LADDER_S                          # noqa: E402
+from .tokens_v1 import CHANNEL_OPEN, SIL_LADDER_S, TURN_OPEN   # noqa: E402
 
 from .backchannel import is_backchannel                      # noqa: E402
 from .cascade import ECHO_TAIL_S, Session, Turn, heard_words # noqa: E402
@@ -63,8 +63,8 @@ from . import handoffs                                        # noqa: E402  (Nov
 
 TTS_RATE = 24000
 TOOL_RESPONSE_OPEN = 50
-CHANNEL = P.encode("<|channel>")[0]
-TURN_OPEN_ID = P.encode("<|turn>")[0]
+CHANNEL = CHANNEL_OPEN                                     # <|channel> (the registry's id: importing this module needs no tokenizer)
+TURN_OPEN_ID = TURN_OPEN                                   # <|turn>
 BANNED_IN_REPLY = {str(i): -100 for i in [CHANNEL, TURN_OPEN_ID] + list(range(6, 28))}   # thought channel, turns, controls
 # one match per call: non-greedy up to the first "}<tool_call|>" (a greedy .* swallowed a second call in the same message
 # into the first call's arguments, which then parsed as {}), dotted names allowed
@@ -335,7 +335,7 @@ class MicroSession(Session):
         self.conv_summary = ""; self.n_summaries = 0
         self._summ_task: asyncio.Task | None = None; self._summ_ready: tuple | None = None; self._summ_retry_n = 0
         self.system = self._system_text()
-        self.ctx = P.Context(); self.ctx.start(self.system, tools)
+        self.ctx = self._new_context(tools)
         self.inq: list[tuple] = []; self.inq_ev = asyncio.Event(); self.busy = False
         self.decider: asyncio.Task | None = None
         self.R: Reply | None = None; self.overlap: dict | None = None
@@ -368,6 +368,11 @@ class MicroSession(Session):
                               "stale_dropped": 0, "held_overlaps": 0, "bare_complete_dropped": 0, "tool_hold_waits": 0,
                               "silence_fallback": 0, "head_hits": 0, "notes_written": 0, "notes_inserted": 0, "replies_with_notes": 0,
                               "notes_unfinished": 0, "phrase_cache_hits": 0, "phrase_cache_misses": 0})
+
+    def _new_context(self, tools):
+        """the model's context, started with the system prompt and the declared tools (qwen_session overrides it)"""
+        c = P.Context(); c.start(self.system, tools)
+        return c
 
     def _extra_facts(self, start, band=None):
         """the session's own tools as facts: the model describes itself from the Facts line, not the declarations

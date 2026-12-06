@@ -1,7 +1,7 @@
 # Changes to Speakrail
 
 `nova_core/` is a modified copy of [Speakrail](https://github.com/speakrail/speakrail) at commit
-`e9500d2950011613cdedb531d1bcb1009de03e5a`, licensed under Apache-2.0 (see `LICENSE`). This file lists
+`aba4e7d130e7f34cccf375523186401307f797b0`, licensed under Apache-2.0 (see `LICENSE`). This file lists
 what the Nova project changed, as Apache-2.0 section 4(b) asks. Paths are relative to `nova_core/`.
 Each modified source file also carries a one-line notice at the top; JSON and Markdown files cannot
 or do not, so they are covered here only.
@@ -217,6 +217,14 @@ or do not, so they are covered here only.
 - `src/speakrail/config.py`, `nova_config.py`: the `allowed_hosts` setting (`[access] allowed_hosts`, `NOVA_ALLOWED_HOSTS`).
 - `src/speakrail/gateway/live.py`: `token_ok` answers False when `SPEAKRAIL_API_TOKEN` is not set, on the main listener too (it passed there), so a server started by hand, as `--stub` is, serves no GPT-Live API.
 - `src/speakrail/config.py`, `harness/persona.py`, `harness/phrase_cache.py`, `harness/drawer.py`, `plugins/core_view.py`: `persona_dir` defaults to `<home>/personas` and `breeze_voices_dir` to `<models>/breeze-cpp/voices` (both empty in `Config`; `persona_folder()` and `breeze_voices_folder()` give the folder), and `srctl` is empty, instead of paths on the upstream developer's machine. The drawer's Restart runs `restart_cmd`, else a configured `srctl` script that exists, else the repository's `scripts/amd/novactl.sh restart`; with none of them `POST /api/session/restart` answers 501 and the state has `restart: {available, why}`, which `harness/web/live/drawer.js` and `index.html` show as a disabled button with the reason.
+- Merge of upstream `e9500d2..aba4e7d` (the Qwen4 brain, the Qwen Code coding agent, Strata), kept off: `brain` defaults to `speakrail` and `coding` to false, and no Nova layout sets either.
+  - `src/speakrail/harness/server.py`: the agent socket (`/agent/ws`, `/live/agent/ws`) takes the access key (`check_key`, as the drawer does; 401 without it) and this server's own host name (`host_allowed`, 403), on top of upstream's origin check, since the agent runs shell commands. The agent's page, socket and `agent/info` are served on the main listener only, not on a plugin's listener; `make_app` adds upstream's `on_cleanup_agent`.
+  - `src/speakrail/harness/web/agent/agent.js`: the socket sends the access key the voice page keeps (`assistant.access_key` in this origin's localStorage or sessionStorage) as `?ck=`.
+  - `src/speakrail/harness/web/live/live.css`: upstream's pane-sized subtitles and top-left timings log, with Nova's palette colours for the subtitle shadow and the log's background. `.agent-pane[hidden]` is not displayed: upstream's `display:flex` on the pane overrode the `hidden` attribute, so with the coding module off an empty pane took half the page.
+  - `src/speakrail/config.py`: `CODING_DIR` sits with Nova's environment settings; `tests/test_config.py` expects both sides' defaults.
+  - `tests/test_resolver.py`: `test_the_list_to_pick_from` lists `nvidia-e4b-12gb` at 24 GB and 16 GB again (upstream's new lists left it out, though the config is still offered there).
+  - `src/speakrail/harness/qwen_session.py`, `tests/test_qwen.py`: Nova's web search is a plugin's lead tool, so core names no search tool: `misrouted(calls, said, search)` and `_for_qwen(decl, search)` take the lead tool's name, and the session passes `self._lead_held` (also for its "Let me check." filler). With no lead tool, no call counts as a search.
+  - `src/speakrail/harness/qwen_code_tool.py`: the `docker` children (the agent's container, and `docker rm`) get `config.child_env()`, so core's secrets and the plugins' are not in their environment.
 
 ## Files added by Nova
 
@@ -362,6 +370,7 @@ Tests, in `tests/`:
 - `test_platform_amd.py`, `test_engines_amd.py`, `test_configs_amd.py`
 - `test_access.py`, `test_drawer.py`, `test_generic_house.py`, `test_hermes_run.py`, `test_persona.py`, `test_async_results.py`, `test_summarise.py`, `test_summarise_helper.py`, `test_when.py` (`test_hermes_run.py` was deleted with `hermes_run.py` in the plugin split; `test_self_improve.py` was here until the plugin split moved it to `plugins/self_improve/tests/`; `test_keyless_search.py` and `test_websearch.py` were here until web search moved them to `plugins/web_search/tests/` as `test_keyless.py` and `test_websearch.py`, their real-session tests to `tests/test_web_search_in_session.py`)
 - `test_voice_choice.py`: the TTS server's voice list and `GET /api/voices`, on a faked server.
+- `test_agent_gate.py`: the coding agent's socket refuses a missing or wrong access key (401) and another origin or host name even with the key (403), and a plugin's listener does not serve the agent.
 - `test_default_voices.py`: the voices that ship (a reference, its transcript and a licence note each), their registration on a faked Breeze server (only the missing ones, never over an existing id, one log line and no stop when the server is down or refuses one), the setting that turns it off, the retired female_a fallback, and that the pre-flight voice check accepts a shipped default.
 - `test_voice_in_session.py`: the voice setting in a session's replies (boundary, refusals, the worker's request).
 - `test_use_voice.py` (in the repository's `tests/`): the voice list cache, `drawer.pick_voice`, `PhraseContext.use_voice` in a session (voice of the next reply, speculation, a live reply cut or left, persistence, the list wait and the gate) and `PromptContext.voices`.

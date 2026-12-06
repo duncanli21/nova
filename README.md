@@ -246,7 +246,7 @@ it.
 
 Nova is built on [Speakrail](https://github.com/speakrail/speakrail). The turn-taking models and the
 harness in `nova_core/` are the work of the Speakrail authors. `nova_core/` is a modified copy of
-Speakrail at commit `e9500d2950011613cdedb531d1bcb1009de03e5a`, under the Apache License 2.0.
+Speakrail at commit `aba4e7d130e7f34cccf375523186401307f797b0`, under the Apache License 2.0.
 See [NOTICE](NOTICE) for attribution and third-party licenses, and
 [nova_core/CHANGES.md](nova_core/CHANGES.md) for what Nova changed. The [Licences](#licences)
 section below lists every model and its terms.

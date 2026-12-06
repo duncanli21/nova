@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 from . import benchmark as bench
-from . import layout, service, ui
+from . import containers, layout, service, ui
 from .config import CFG, REPO_ROOT
 from .gpus import Placement
 from .harness.access import check_binding, check_key_strength
@@ -28,7 +28,7 @@ from .harness.default_voices import SHIPPED, effective_voice, register_missing
 from .hardware import detect, idle_minutes
 from .host import READY, Refused, Stack, serve_control
 from .manifest import discover, values_for
-from .resolver import ResolveError, explain, resolve, to_file
+from .resolver import ResolveError, explain, harness_images, resolve, to_file
 from .supervisor import EngineError, Supervisor, check_health, port_free, ui_port_taken
 
 
@@ -157,6 +157,10 @@ def main(args) -> int:
     if (problem := missing_voice(resolved)):
         ui.error(problem)
         return 2
+    for image in harness_images(resolved):          # the coding agent's: its container starts with the first task, too late to say so
+        if not containers.problem(gpu=False) and not containers.image_present(image):
+            ui.error(f"The coding agent's image {image} isn't on this machine: docker pull {image}")
+            return 2
     if not port_free(CFG.ui_port):
         ui.error(ui_port_taken(CFG.ui_port))
         return 2

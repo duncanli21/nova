@@ -8,7 +8,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM_URL = "https://github.com/speakrail/speakrail"
-BASE_COMMIT = "e9500d2950011613cdedb531d1bcb1009de03e5a"
+BASE_COMMIT = "aba4e7d130e7f34cccf375523186401307f797b0"
 HEADER = "Modified by the Nova project; see nova_core/CHANGES.md."
 COMMENTABLE = {".py", ".js", ".css", ".html", ".toml", ".sh"}
 HEADER_SCAN_LINES = 5
@@ -117,8 +117,8 @@ def test_readme_credits_speakrail_near_the_top():
     assert any(UPSTREAM_URL in line for line in top)
 
 
-def test_upstream_file_names_base_commit_and_pull_command():
+def test_upstream_file_names_base_commit_and_merge_recipe():
     text = (ROOT / "nova_core" / "UPSTREAM.md").read_text()
     assert UPSTREAM_URL in text
     assert BASE_COMMIT in text
-    assert f"git subtree pull --prefix nova_core {UPSTREAM_URL}.git main" in text
+    assert "git merge-file -L nova -L base -L upstream" in text

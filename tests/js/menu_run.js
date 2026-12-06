@@ -110,7 +110,7 @@ const box = { console, URLSearchParams, JSON, Math, Date, Promise, Object, Strin
   Int16Array, Float32Array, Uint8Array, Error,
   URL: Object.assign(class extends URL {}, { createObjectURL: () => "blob:x" }),
   setTimeout: (f, ms) => { if (ms === 0 || ms === undefined) setImmediate(f); else timers.push(f); return 1; }, clearTimeout() {},
-  setInterval: () => 0, requestAnimationFrame() {}, devicePixelRatio: 1, innerWidth: 1280, innerHeight: 800,
+  setInterval: () => 0, requestAnimationFrame() {}, ResizeObserver: class { observe() {} disconnect() {} }, devicePixelRatio: 1, innerWidth: 1280, innerHeight: 800,
   Event: function (t) { this.type = t; }, dispatchEvent() {}, addEventListener() {},
   confirm: (message) => { confirms.push(String(message)); return opt.confirm !== false; },
   history: { replaceState() {} },

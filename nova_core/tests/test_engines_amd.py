@@ -22,6 +22,7 @@ MAIN_KEYS = {
     "asr/stub",
     "llm/mlx",
     "llm/stub",
+    "llm/strata-docker",
     "llm/vllm-docker",
     "tts/breeze-docker",
     "tts/pocket",

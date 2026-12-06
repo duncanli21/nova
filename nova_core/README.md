@@ -66,7 +66,7 @@ The one-liner above is all you need; `install.sh --help` lists its options. Whic
 
 The setup picked at install is the one `speakrail start` runs; `speakrail start --config NAME` runs another one once, and `speakrail install` picks again. If the recommended one was picked, every start chooses again, so a new recommended setup comes with an update. `speakrail config` shows what it would run here and why. The first start measures the machine, a minute or two. `speakrail status`, `speakrail logs` and `speakrail stop` do what they say, and `speakrail doctor` checks the installation.
 
-The container images come from Docker Hub: [speakrail/audiocpp-server](https://hub.docker.com/r/speakrail/audiocpp-server) (speech recognition and Pocket), [speakrail/breeze-tts-server](https://hub.docker.com/r/speakrail/breeze-tts-server) and [speakrail/vllm-openai](https://hub.docker.com/r/speakrail/vllm-openai) (vLLM 0.26 with a patch for Gemma 4's per-layer embeddings). Their Dockerfiles are in [engines/](engines/README.md).
+The container images come from Docker Hub: [speakrail/audiocpp-server](https://hub.docker.com/r/speakrail/audiocpp-server) (speech recognition and Pocket), [speakrail/breeze-tts-server](https://hub.docker.com/r/speakrail/breeze-tts-server) and [speakrail/vllm-openai](https://hub.docker.com/r/speakrail/vllm-openai) (vLLM 0.26 with a patch for Gemma 4's per-layer embeddings), and for the qwen4 setups [speakrail/strata-server](https://hub.docker.com/r/speakrail/strata-server) (Strata's release package) and [speakrail/qwen-code](https://hub.docker.com/r/speakrail/qwen-code) (the coding agent). Their Dockerfiles are in [engines/](engines/README.md).
 
 Browsers allow the microphone only on `localhost` or over HTTPS. If Speakrail runs on another machine, use an SSH tunnel:
 
@@ -91,6 +91,42 @@ steps, pins and disk needs are in [docs/amd.md](docs/amd.md).
 Start them with `scripts/amd/novactl.sh up [--config NAME]` from the root of the Nova clone: it
 checks the builds, models, ports and that the GPU is free first (`preflight` does only that).
 `--cpu` skips the VRAM check, not the game check, and is refused for the Breeze config.
+
+## Coding agent (experimental)
+
+Two experimental setups replace Gemma with Qwen4-35B-A3B, prompted rather than trained, on [Strata](https://github.com/Niko1221/Strata). `nvidia-qwen4-24gb` talks, with the same tools and web search. `nvidia-qwen4-24gb-coder` adds a coding agent: ask the assistant to do something on the computer (fix the tests, write a script, look into a project) and it hands your words to a [Qwen Code](https://github.com/QwenLM/qwen-code) agent. The agent works in the background on the same model while you keep talking.
+
+```
+you ─► voice (Qwen4-35B-A3B) ──"On it."──► Qwen Code agent (same Strata server, its own slot)
+             ▲                                    │
+             └── status / permission questions / result
+```
+
+- **What you can say:** a request for work on the computer starts a task, or adds to the one that is running. "How's it going?" is answered from the agent's live status, and "stop that" cancels it. When the agent wants to run a command that isn't on the safe list, the assistant asks you aloud and passes on your yes or no. When the task ends, it tells you the outcome in a sentence or two.
+- **What the agent can touch:** it runs in a Docker container (`speakrail/qwen-code`) with only its workspace folder mounted: `CODING_DIR`, by default `~/.speakrail/workspace`.
+  - Without asking, it edits files there, reads and searches, runs tests, and runs read-only commands like `ls` or `git status`. Any other shell command asks first.
+  - The container is temporary: anything installed outside the workspace is gone after Clear or a restart. That's why the agent puts Python packages in venvs made with uv, whose cache stays in `<workspace>/.uv`.
+- **The agent page:** `http://localhost:8080/agent/` shows what the agent does as it happens: its messages and thinking, every command with its output, and permission questions with Allow and Reject buttons. You can also type to it there. Stop interrupts the task, and Clear starts a fresh agent. The Agent button on the main page shows it next to the voice view.
+- **The prompt:** the assistant's instructions are in `src/speakrail/harness/data/qwen_prompt.txt`. They are read again at the start of every conversation, so an edit applies to the next one.
+
+To install it, pick `nvidia-qwen4-24gb-coder` from the installer's list, or run `speakrail install --config nvidia-qwen4-24gb-coder` on an existing install.
+- The installer pulls the images `speakrail/strata-server` and `speakrail/qwen-code` from Docker Hub (their Dockerfiles are in [engines/](engines/README.md)) and downloads the model (36 GB).
+- The first start prepares the model for Strata, which needs 25 GB more disk and a few minutes.
+
+Then start it with the workspace you want the agent to work in:
+
+```bash
+CODING_DIR=~/projects speakrail start
+```
+
+On an RTX 4090 with a Ryzen 9 5950X and 128 GB of RAM, everything together uses 23.1 GB of VRAM and about 52 GB of RAM: Strata keeps the model's experts in RAM and caches the busiest ones on the GPU.
+- **The agent:** context up to 256K tokens. It reads new context at about 6,000 tokens/s and writes at about 150 tokens/s (125 at 250K tokens of context).
+- **The voice:** from your last word to the reply in your ear takes 0.76 s (median).
+
+Known issues:
+- The voice and the agent share one Strata server. When requests come one at a time, Strata keeps the cache of only one conversation, so after the voice replies, the agent's next request can read its whole context again (about 1 s per 5,000 tokens), and the other way round.
+- The agent gets your words as you said them, so "ask the agent to…" can make Qwen Code start a sub-agent of its own, which can't ask for permission and is not shown on the agent page.
+- A permission question that arrives while you are asking for something else can take over the reply.
 
 ## Troubleshooting
 
@@ -136,6 +172,7 @@ Settings come from environment variables, or from `--set key=value` on `speakrai
 | `SEARCH`                      | `off`                | `serper` or `brave` (API key), or `searxng` with your own SearXNG at `SEARXNG_URL`                                    |
 | `FIREWORKS_API_KEY`           | empty                | the fireworks plugin's key: a larger model for hard questions (paid), once `[plugins.fireworks]` is enabled           |
 | `SESSIONS_DIR`                | off                  | save every session (log, context, audio) for debugging                                                                |
+| `CODING_DIR`                  | `~/.speakrail/workspace` | the coding agent's workspace, the only folder it can touch (the `-coder` setup)                                   |
 
 ## Limitations
 

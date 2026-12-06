@@ -21,7 +21,7 @@ const stand = () => {
 const PageURL = Object.assign(class extends URL {}, { createObjectURL: () => "blob:stand-in" });   // for start()'s audio worklet
 const box = { console, URLSearchParams, URL: PageURL, JSON, Math, Date, Promise, Object, String, Array, Set, Map,
   Int16Array, Float32Array, Uint8Array, setTimeout: (f) => { timers.push(f); return timers.length; }, clearTimeout() {}, setInterval: () => 0,
-  requestAnimationFrame() {}, addEventListener() {}, devicePixelRatio: 1, innerWidth: 800, innerHeight: 600,
+  requestAnimationFrame() {}, ResizeObserver: class { observe() {} disconnect() {} }, addEventListener() {}, devicePixelRatio: 1, innerWidth: 800, innerHeight: 600,
   // opt.access: {open, stored, accepts}: what the key check says and what this device has saved
   fetch: async (url, init) => {
     const a = opt.access;
