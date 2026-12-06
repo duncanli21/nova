@@ -6,6 +6,14 @@ versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `nova_core/` takes Speakrail's upstream work up to `aba4e7d`: the experimental Qwen4-35B-A3B brain
+  on Strata (`brain = "qwen"`) and the Qwen Code coding agent (`coding = true`), with their setups
+  `nvidia-qwen4-24gb` and `nvidia-qwen4-24gb-coder`. Both stay off: Nova's layouts keep the trained
+  Gemma brain. The coding agent's page and socket (`/agent/`) need the access key and this server's
+  own host name, because the agent runs shell commands.
+
 ### Security
 
 - The `hermes` agent's folder (`agent_cwd`), when empty, is now a folder of its own,

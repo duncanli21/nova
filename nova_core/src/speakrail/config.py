@@ -53,6 +53,10 @@ class Config:
     no_color: bool = False           # the terminal stays plain; on for any NO_COLOR, as https://no-color.org asks
     # assistant
     assistant_name: str = "Nova"      # what the household calls the assistant; the wake word is its own setting
+    brain: str = "speakrail"         # speakrail: the trained turn-taking LLM (session.py) | qwen: Qwen4 prompted over chat completions (qwen_session.py)
+    coding: bool = False             # qwen brain: the coding module, a Qwen Code agent working in coding_dir (qwen_code_tool.py)
+    coding_dir: str = ""             # the agent's workspace, the only folder it can touch; "" = <home>/workspace
+    coding_image: str = "speakrail/qwen-code:0.29.4"   # engines/agent/qwen-code
     persona: str = "nova"
     voice: str = ""
     # Nova: "describe a voice" in the drawer: one Breeze design render, and the reference it keeps
@@ -168,7 +172,7 @@ def _off_if_falsy(v: str) -> bool:
 
 
 # Tuned together with the turn head or the checkpoint, so they belong to a config, and no environment variable or flag reaches them.
-TUNED = {"turn_k", "peek_frames", "tool_hold_ms", "decision_bias", "reply_temp", "reply_top_p", "reply_top_k"}
+TUNED = {"brain", "coding", "coding_image", "turn_k", "peek_frames", "tool_hold_ms", "decision_bias", "reply_temp", "reply_top_p", "reply_top_k"}
 
 # amd-port: settings drawer: kept only in settings.json (the page's levels, the wake override, the moods switch); no environment variable
 SETTINGS_ONLY = {"wake_on", "ui_volume", "ui_chime_volume", "voice_moods", "thinking_sounds", "thinking_delay_s"}
@@ -184,7 +188,7 @@ ENV = {
     "home": ("SPEAKRAIL_HOME", str), "models_dir": ("MODELS_DIR", str), "engines_path": ("SPEAKRAIL_ENGINES_PATH", str),
     "tokenizer_dir": ("SPEAKRAIL_TOKENIZER_DIR", str), "phrase_cache_dir": ("PHRASE_CACHE_DIR", str), "sessions_dir": ("SESSIONS_DIR", str),
     "ui_host": ("UI_HOST", str), "ui_port": ("UI_PORT", int), "require_key": ("NOVA_REQUIRE_KEY", _off_if_named_off), "allowed_hosts": ("NOVA_ALLOWED_HOSTS", _strip), "idle_offload_min": ("IDLE_OFFLOAD_MIN", float), "platform": ("NOVA_PLATFORM", _strip), "host_url": ("SPEAKRAIL_HOST_URL", str), "no_color": ("NO_COLOR", bool),
-    "assistant_name": ("NOVA_ASSISTANT_NAME", _strip), "persona": ("PERSONA", str), "voice": ("VOICE", str), "home_city": ("HOME_CITY", str), "home_timezone": ("HOME_TIMEZONE", str),
+    "coding_dir": ("CODING_DIR", str), "assistant_name": ("NOVA_ASSISTANT_NAME", _strip), "persona": ("PERSONA", str), "voice": ("VOICE", str), "home_city": ("HOME_CITY", str), "home_timezone": ("HOME_TIMEZONE", str),
     "voice_design_text": ("VOICE_DESIGN_TEXT", _strip), "voice_design_seconds": ("VOICE_DESIGN_SECONDS", int), "voice_design_cfg": ("VOICE_DESIGN_CFG", float),
     "silence_ms": ("SILENCE_MS", int), "turn_tau": ("TURN_TAU", float), "spec": ("SPEC", _on_if_1),
     "spec_tau": ("SPEC_TAU", float), "early_tau": ("EARLY_TAU", float), "early_retest": ("EARLY_RETEST", _off_if_falsy),

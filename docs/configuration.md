@@ -1742,3 +1742,16 @@ The tuned four (`decision_bias`, `reply_temp`, `reply_top_p`, `reply_top_k`) hav
 variable and no `nova.toml` table of their own: a layout sets them in `[harness]`, and you can
 override them with `[layout_override.harness]` as shown under
 [end-of-turn numbers](#end-of-turn-numbers-that-belong-to-the-setup).
+
+## Advanced: upstream's Qwen4 brain and coding agent
+
+Speakrail's experimental Qwen4 setups (`nvidia-qwen4-24gb`, `nvidia-qwen4-24gb-coder`; see
+`nova_core/README.md`) set these in their `[harness]` table. They need one 24 GB NVIDIA card and
+about 40 to 52 GB of RAM, and Nova's layouts do not use them. *Advanced: most people never need this.*
+
+| Setting (environment) | Default | What it does, when to change it, and the trade-off |
+| --- | --- | --- |
+| `brain` | `speakrail` | Which model takes turns: `speakrail` is the trained Gemma model, `qwen` is Qwen4-35B-A3B on Strata, prompted over chat completions. Only a Qwen4 setup changes it; whether Nova's plugins work with `qwen` is not checked. |
+| `coding` | `false` | Turns on the Qwen Code coding agent (needs `brain = "qwen"`). It runs shell commands in a Docker container, and its page `/agent/` takes the access key, as the drawer does. Leave it off unless you want a voice-driven coding agent; it shares the model with the voice. |
+| `CODING_DIR` (`coding_dir`) | empty (`<home>/workspace`) | The only folder the coding agent can touch. Point it at a project to work on; whatever is in it can be changed by the agent. |
+| `coding_image` | `speakrail/qwen-code:0.29.4` | The coding agent's Docker image. Change it only with a matching build of `engines/agent/qwen-code`. |

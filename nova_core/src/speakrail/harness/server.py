@@ -4,6 +4,7 @@
 
     /                the voice UI (web/live)
     /debug/          the measurement UI (web): head meters, decisions, per-turn latencies
+    /agent/          the coding agent (qwen brain, coding = true): what it does, live, and a chat box to type to it
     /v1/live/sessions  the public API (gateway/live.py)
     /v1/control/*    status, load and offload of the engines, forwarded to the host (gateway/control.py)
     /ws, /debug/ws   a voice session per websocket; one session at a time, counting the API's
@@ -108,10 +109,19 @@ def frontier_offered() -> bool:
     return plugins.current().built_slots.get(FRONTIER_SLOT) is not None
 
 
+def brain_class():
+    """the session class of the config's brain: the trained turn-taking LLM, or Qwen4 by prompting (harness setting `brain`)"""
+    if CFG.brain == "qwen":
+        from .qwen_session import QwenSession
+        return QwenSession
+    from .session import MicroSession
+    return MicroSession
+
+
 def make_live_session(send, tools=(), default_tools=False, instructions="", run_client_tool=None):
     """a harness session for the public API: the client's tools, and ours only if it asks for them"""
     from dataclasses import replace
-    from .session import MicroSession
+    MicroSession = brain_class()
     cfg = session_cfg({})
     if not default_tools:
         cfg = replace(cfg, search="off")
@@ -226,7 +236,7 @@ async def serve_ws(ws, q, send, wtask, request=None, *, guarded: bool = False):
         from .stub import StubSession
         sess = StubSession(SimpleNamespace(delay_ms=480, barge_in=q.get("barge", ARGS.barge)), send)
     else:
-        from .session import MicroSession
+        MicroSession = brain_class()
         cfg = session_cfg(q)
         log_dir = os.path.join(ARGS.sessions_dir, f"session-{stamp}") if ARGS.sessions_dir else None
         sess = MicroSession(cfg, HUB, send, log_dir=log_dir, mcfg=micro_cfg(q, cfg, request))
@@ -292,6 +302,93 @@ def startup_notices() -> list[str]:
     return [line for line in (moved_variables_notice(flags=given, old_searxng_flag=old_searxng), frontier_key_notice(frontier_offered())) if line]
 
 
+async def agent_ws_handler(request):
+    """the agent page (/agent/): everything the coding agent does, live, and what the user types or clicks for it. The agent is the
+    harness's (qwen_code_tool.shared()), so the page works with or without a voice session.
+        out: {type: hello, view, feed: [...]} once, then {type: feed, entry} and {type: view, ...} as it goes; {type: error, detail}
+        in:  {cmd: send, text} (a new task, or a follow-up while it works) | {cmd: stop} | {cmd: permission, allow: bool} | {cmd: clear}"""
+    from ..gateway.control import host_allowed
+    from .access import check_key
+    if not host_allowed(request):                         # Nova: the agent is a shell on this machine: a rebound host name
+        raise web.HTTPForbidden(text="this host name may not use this server")
+    if not origin_allowed(request):                       # another site's page
+        raise web.HTTPForbidden(text="this origin may not use this server")
+    if not check_key(request.query.get("ck"), request):  # Nova: and the access key, as for the drawer and hand-offs
+        raise web.HTTPUnauthorized(text="access key needed")
+    ws = web.WebSocketResponse(heartbeat=20)
+    await ws.prepare(request)
+    if not CFG.coding:
+        await ws.send_json({"type": "error", "detail": "The coding module is off in this setup (a config with coding = true turns it on)."})
+        await ws.close()
+        return ws
+    from .qwen_code_tool import shared
+    agent = shared()
+    out: asyncio.Queue = asyncio.Queue()
+
+    def listener(kind, info):
+        if kind == "feed":
+            out.put_nowait({"type": "feed", "entry": info})
+        elif kind == "cleared":                           # every open page starts over
+            out.put_nowait({"type": "hello", "view": agent.view(), "feed": []})
+            return
+        out.put_nowait({"type": "view", **agent.view()})
+
+    async def writer():
+        while True:
+            m = await out.get()
+            if m is None:
+                return
+            try:
+                await ws.send_json(m, dumps=lambda o: json.dumps(o, ensure_ascii=False, default=str))
+            except Exception:
+                return
+    agent.add_listener(listener)
+    wt = asyncio.create_task(writer())
+    out.put_nowait({"type": "hello", "view": agent.view(), "feed": list(agent.feed)})
+    try:
+        async for msg in ws:
+            if msg.type != WSMsgType.TEXT:
+                continue
+            try:
+                m = json.loads(msg.data)
+                c = m.get("cmd")
+                if c == "send" and str(m.get("text", "")).strip():
+                    text = str(m["text"]).strip()
+                    working = agent.state == "working"
+
+                    async def send(text=text, working=working):   # the first one starts the container: not in the socket's loop
+                        try:
+                            await agent.send(text if not working else f"Follow-up from the user (typed): {text}", new_task=not working,
+                                             label=text, source="typed")
+                        except Exception as e:                    # noqa: BLE001
+                            out.put_nowait({"type": "error", "detail": f"the agent did not start: {type(e).__name__}: {e}"})
+                    asyncio.create_task(send())
+                elif c == "stop":
+                    await agent.interrupt(by="button")
+                elif c == "clear":
+                    asyncio.create_task(agent.clear(by="button"))
+                elif c == "permission":
+                    await agent.answer_permission(bool(m.get("allow")), by="button")
+            except Exception as e:                        # noqa: BLE001 -- say what went wrong on the page, keep the socket
+                out.put_nowait({"type": "error", "detail": f"{type(e).__name__}: {e}"})
+    finally:
+        agent.remove_listener(listener)
+        out.put_nowait(None)
+        await wt
+    return ws
+
+
+async def agent_info(request):
+    """whether this setup has the coding module: the voice page opens its split view on it before any session starts"""
+    return web.json_response({"coding": bool(CFG.coding)})
+
+
+async def on_cleanup_agent(app):
+    if CFG.coding:
+        from .qwen_code_tool import close_shared
+        await close_shared()
+
+
 async def on_startup(app):
     global HUB
     if not ARGS.stub:
@@ -340,6 +437,16 @@ def add_routes(app, *, direct: bool = True):
         app.router.add_get("/debug/", page("index.html"))
         app.router.add_get("/debug/ws", ws_handler)
         app.router.add_static("/debug/static", os.path.join(HERE, "web"))
+        # the coding agent's page: on the main listener only, as it is a shell on this machine
+        app.router.add_get("/agent", lambda r: web.HTTPFound("/agent/"))
+        app.router.add_get("/agent/", page("agent/index.html"))
+        app.router.add_get("/agent/info", agent_info)
+        app.router.add_get("/live/agent/info", agent_info)
+        app.router.add_get("/agent/ws", agent_ws_handler)
+        app.router.add_static("/agent/static", os.path.join(HERE, "web", "agent"))
+        app.router.add_get("/live/agent/", page("agent/index.html"))          # the same page under /live/, as the voice UI
+        app.router.add_get("/live/agent/ws", agent_ws_handler)
+        app.router.add_static("/live/agent/static", os.path.join(HERE, "web", "agent"))
 
 
 def add_plugin_routes(app):
@@ -353,6 +460,7 @@ def make_app():
     app.on_cleanup.append(on_cleanup)
     if GATE:
         app.on_cleanup.append(lambda _: GATE.close())
+    app.on_cleanup.append(on_cleanup_agent)
     add_routes(app)
     return app
 
