@@ -114,7 +114,8 @@ def test_the_audio_debug_line_shows_only_with_the_turn_timings():
 
 
 def inside_drawer(ident):
-    start = HTML.index('id="drawer"'); end = HTML.index("</aside>", start)   # the drawer's own end: the agent pane is an <aside> too
+    start = HTML.index('id="drawer"')
+    end = HTML.index("</aside>", start)  # the drawer's own end: the agent pane is an <aside> too
     return start < HTML.index(f'id="{ident}"') < end
 
 
@@ -733,6 +734,7 @@ def test_every_request_of_the_menu_carries_the_access_key():
     assert {"api/state", "api/settings", "api/session/new", "api/voices"} <= {
         r["url"] for r in out["requests"]
     }
-    # not the menu's: the engine API (v1/) and the voice page asking whether the coding module is on (agent/info, no key needed)
+    # not the menu's: the engine API (v1/) and the voice page asking whether the coding module is
+    # on (agent/info, no key needed)
     menu = [r for r in out["requests"] if not r["url"].startswith(("v1/", "agent/info"))]
     assert {r["key"] for r in menu} == {"k-right"}

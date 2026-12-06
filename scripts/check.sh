@@ -47,6 +47,7 @@ NOVA_CORE_OWN_FILES=(
     nova_core/tests/test_voice_choice.py
     nova_core/tests/test_default_voices.py
     nova_core/tests/test_voice_design.py
+    nova_core/tests/test_agent_gate.py
 )
 
 if [ -z "${SPEAKRAIL_TOKENIZER_DIR:-}" ]; then
